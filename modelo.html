@@ -128,11 +128,11 @@ tfoot td{font-weight:650} tfoot tr:first-child td{border-top:2px solid var(--txt
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const ROT = {pts:"Pontos",ast:"Assistências",reb:"Rebotes",stl:"Roubos",blk:"Tocos",tpm:"Cestas de 3",tpa:"Tentativas de 3",tov:"Turnovers",pf:"Faltas",min:"Minutos",
+const ROT = {pts:"Pontos",ast:"Assistências",reb:"Rebotes",stl:"Roubos",blk:"Tocos",tpm:"Cestas de 3",tov:"Turnovers",pf:"Faltas",min:"Minutos",
   pra:"Pts+Reb+Ast",pr:"Pts+Reb",pa:"Pts+Ast",ra:"Reb+Ast",sofridos:"Pontos sofridos",total:"Total do jogo",saldo:"Saldo (handicap)"};
-const SIG = {min:"MIN",pts:"PTS",reb:"REB",ast:"AST",stl:"STL",blk:"BLK",tpm:"3PM",tpa:"3PA",tov:"TO",pf:"PF",sofridos:"SOFR",total:"TOTAL",saldo:"SALDO"};
-const METRICAS = {jogadores:["pts","ast","reb","stl","blk","tpm","tpa","tov","pf","min","pra","pr","pa","ra"],
-  times:["pts","ast","reb","stl","blk","tpm","tpa","tov","pf","min","sofridos","total","saldo"]};
+const SIG = {min:"MIN",pts:"PTS",reb:"REB",ast:"AST",stl:"STL",blk:"BLK",tpm:"3PM",tov:"TO",pf:"PF",sofridos:"SOFR",total:"TOTAL",saldo:"SALDO"};
+const METRICAS = {jogadores:["pts","ast","reb","stl","blk","tpm","tov","pf","min","pra","pr","pa","ra"],
+  times:["pts","ast","reb","stl","blk","tpm","tov","pf","min","sofridos","total","saldo"]};
 const LESAO = {"Out":"Fora","Day-To-Day":"Dia a dia","Questionable":"Dúvida","Doubtful":"Improvável","Probable":"Provável","Suspension":"Suspenso"};
 const POS = {G:"Armador",F:"Ala",C:"Pivô"};
 const n1 = v => v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});

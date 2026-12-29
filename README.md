@@ -29,7 +29,7 @@ Requer só Python 3.11+ (sem pacotes extras).
 
 ## Regras
 
-- 3PM/3PA: bolas de 3 convertidas/tentadas. TO: turnovers; no time, inclui os coletivos, por isso pode passar da soma dos jogadores.
+- 3PM: cestas de 3 convertidas (as tentativas ficam só no banco). TO: turnovers; no time, inclui os coletivos, por isso pode passar da soma dos jogadores.
 - Jogador: só jogos **em que atuou**. Ausências não contam como zero e aparecem como aviso.
 - Temporada regular, play-in, playoffs entram; pré-temporada e All-Star não. A final da NBA Cup entra nos últimos 10 e 5, mas não na visão Temporada, como na estatística oficial.
 - Minutos vêm arredondados da ESPN. Minutos do time: 240, mais 25 por prorrogação.

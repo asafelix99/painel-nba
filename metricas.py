@@ -5,7 +5,7 @@ Cada jogo é uma lista na ordem de CAMPOS_*, para a página ficar leve.
 """
 from collections import defaultdict
 
-BASICAS = ("pts", "ast", "reb", "stl", "blk", "tpm", "tpa", "tov", "pf", "min")
+BASICAS = ("pts", "ast", "reb", "stl", "blk", "tpm", "tov", "pf", "min")
 CAMPOS_JOGADOR = ("data", "adv", "casa", "copa", "tit", *BASICAS)
 CAMPOS_TIME = ("data", "adv", "casa", "copa", *BASICAS, "sofridos")
 
