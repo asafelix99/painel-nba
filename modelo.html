@@ -59,6 +59,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 28px;margin:0;font-size:1
 .seg button+button{border-left:1px solid #55555a} .seg button:focus-visible{outline-offset:-2px}
 .seg [aria-pressed=true]{background:var(--over);color:#fff;font-weight:700}
 .tab-jogos{overflow:auto;max-height:520px} .tab-jogos tfoot{position:sticky;bottom:0;z-index:2} .tab-jogos tfoot td{background:var(--sup2)}
+/* Resultados */
+.placares{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.jogo{background:var(--sup2);border-radius:8px;padding:12px 14px}
+.jogo .topo{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:6px}
+.jogo .lado{display:flex;align-items:center;gap:10px;padding:3px 0;color:var(--txt2)} .jogo .lado b{margin-left:auto;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.jogo .venceu,.jogo .venceu .nome{color:#fff;font-weight:700} .jogo .venceu b{font-weight:800} .jogo .lado .nome{font-weight:inherit}
+.jogo .cest{border-top:1px solid #48484d;margin-top:8px;padding-top:8px;font-size:12px;color:var(--txt2)} .jogo .cest .nome{font-size:12px;color:var(--txt)}
+.dias{display:flex;gap:6px} .dias button{min-width:38px} .dias button:disabled{opacity:.35;cursor:default}
 /* Seções */
 section{margin-top:26px;background:var(--sup);padding:22px 28px}
 h2{margin:0;font-size:20px;font-weight:700} .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
@@ -102,12 +110,18 @@ tfoot td{font-weight:650} tfoot tr:first-child td{border-top:2px solid var(--txt
   <div id="cartao">
     <nav aria-label="Principal"><span class="marca">NBA</span>
       <button class="ab" data-aba="jogadores">Jogadores</button><button class="ab" data-aba="times">Times</button>
-      <a href="#jogos">Jogo a jogo</a><a href="#lista">Comparar</a>
+      <a href="#jogos">Jogo a jogo</a><a href="#lista">Comparar</a><button class="ab" data-vis="resultados">Resultados</button>
       <div class="procura"><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar jogador ou time" autocomplete="off"><div id="sugestoes" hidden></div></div>
     </nav>
     <div id="perfil"><div class="ident"><p class="aviso" id="aviso" role="status"></p></div></div>
   </div>
   <section id="jogos" aria-live="off"></section>
+  <section id="resultados" hidden>
+    <div class="cab"><div><h2>Resultados dos jogos</h2><span class="sec" id="res-info"></span></div><div class="filtros">
+      <label id="res-dia">Rodada<span class="dias"><button data-dia="1" aria-label="Rodada anterior">‹</button><select id="dia"></select><button data-dia="-1" aria-label="Rodada seguinte">›</button></span></label>
+      <label>Time<select id="res-time"></select></label></div></div>
+    <div class="placares" id="placares"></div>
+  </section>
   <section id="lista">
     <div class="cab"><h2 id="t-lista"></h2><div class="filtros"><div id="per-lista"></div>
       <label>Métrica<select id="metrica"></select></label>
@@ -250,14 +264,47 @@ function iniciar() {
 
   function jogoAJogo(r) {
     const a = acerto(r), cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), pc = x => `${x}/${a.n} <small class="sec">${Math.round(100 * x / a.n)}%</small>`;
-    const linha = (t, f) => `<tr><td>${t}</td>${cols.map(k => `<td>${f(k)}</td>`).join("")}</tr>`;
+    const linha = (t, f, res = "") => `<tr><td>${t}</td><td>${res}</td>${cols.map(k => `<td>${f(k)}</td>`).join("")}</tr>`;
     $("#jogos").innerHTML = `<div class="cab"><div><h2>${esc(r.nome)}: ${ROT[e.met]}</h2><span class="sec">${PERIODOS[e.per]}${e.per ? " jogos" : ""}: média ${n1(r.resumo[e.met].media)}, mínimo ${nl(r.resumo[e.met].minimo)}, total ${nl(r.resumo[e.met].total)}</span></div>
       <div class="filtros">${seletor()}<label>Métrica<select id="metrica2">${METRICAS[e.aba].map(k => `<option value="${k}" ${k === e.met ? "selected" : ""}>${ROT[k]}</option>`).join("")}</select></label>
         <label>Linha (${esc(a.origem)})<input class="curto" type="number" step="0.5" data-linha="${r.id}" value="${linhas[chave(r)] ?? ""}" placeholder="${a.v}"></label>
         <div class="placar"><span>Over<b>${pc(a.over)}</b></span><span>Under<b>${pc(a.under)}</b></span></div></div></div>
-      <div style="overflow-x:auto">${grafico(r, a)}</div><div class="tab-jogos"><table><thead><tr><th>Jogo</th>${cols.map(k => `<th title="${ROT[k]}">${SIG[k]}</th>`).join("")}</tr></thead>
-      <tbody>${r.jogos.map(j => linha(`${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}${j.tit === 0 ? ' <span class="sec">(banco)</span>' : ""}`, k => j[k])).join("")}</tbody>
+      <div style="overflow-x:auto">${grafico(r, a)}</div><div class="tab-jogos"><table><thead><tr><th>Jogo</th><th>Resultado</th>${cols.map(k => `<th title="${ROT[k]}">${SIG[k]}</th>`).join("")}</tr></thead>
+      <tbody>${r.jogos.map(j => linha(`${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}${j.tit === 0 ? ' <span class="sec">(banco)</span>' : ""}`, k => j[k], placarDe(j))).join("")}</tbody>
       <tfoot>${linha("Média", k => n1(r.resumo[k].media))}${linha("Mínimo", k => nl(r.resumo[k].minimo))}${linha("Total", k => nl(r.resumo[k].total))}</tfoot></table></div>`;
+  }
+
+  // Resultados: cada partida sai do histórico do mandante.
+  const partidas = base.times.flatMap(t => t.todos.filter(j => j.casa).map(j =>
+    ({data:j.data, casa:t.id, fora:j.adv, pc:j.pts, pf:j.sofridos, prorr:Math.round((j.min - 240) / 25), copa:j.copa})))
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const porTimeDia = {}, cestinhas = {};
+  for (const g of partidas) { porTimeDia[g.data + ":" + g.casa] = g; porTimeDia[g.data + ":" + g.fora] = g; }
+  for (const r of base.jogadores) for (const j of r.todos) {
+    const c = j.data + ":" + j.adv; // cestinha de quem enfrentou "adv" naquele dia
+    if (!cestinhas[c] || j.pts > cestinhas[c].pts) cestinhas[c] = {id:r.id, nome:r.nome, pts:j.pts};
+  }
+  // Placar visto por quem enfrentou j.adv: vale também para jogos por um time anterior.
+  function placarDe(j) {
+    const g = porTimeDia[j.data + ":" + j.adv]; if (!g) return "";
+    const [n, d] = g.casa === j.adv ? [g.pf, g.pc] : [g.pc, g.pf];
+    return `<b>${n > d ? "V" : "D"}</b> ${n} x ${d}`;
+  }
+  const dias = [...new Set(partidas.map(g => g.data))];
+  function resultados() {
+    const t = +$("#res-time").value, d = $("#dia").value;
+    const js = partidas.filter(g => t ? g.casa === t || g.fora === t : g.data === d);
+    $("#res-dia").hidden = !!t;
+    const i = dias.indexOf(d);
+    $('[data-dia="1"]').disabled = i === dias.length - 1; $('[data-dia="-1"]').disabled = i === 0;
+    const v = js.filter(g => (g.casa === t) === (g.pc > g.pf)).length;
+    $("#res-info").textContent = t ? `${T[t].nome}: ${v} vitórias e ${js.length - v} derrotas em ${js.length} jogos` + (js.some(g => g.copa) ? ", contando a final da NBA Cup" : "")
+      : `${js.length} jogo${js.length > 1 ? "s" : ""} em ${d.split("-").reverse().join("/")}`;
+    const lado = (id, p, venceu) => `<div class="lado ${venceu ? "venceu" : ""}">${logo(id)}<button class="nome" data-sug="times:${id}">${esc(T[id].nome)}</button><b>${p}</b></div>`;
+    const cest = (g, adv) => { const c = cestinhas[g.data + ":" + adv]; return c ? `<button class="nome" data-sug="jogadores:${c.id}">${esc(c.nome)}</button> ${c.pts}` : ""; };
+    $("#placares").innerHTML = js.map(g => `<div class="jogo"><div class="topo"><span>${dia(g.data)}${g.copa ? " · Final da NBA Cup" : ""}</span><span>Final${g.prorr ? ` · ${g.prorr > 1 ? g.prorr + " prorrogações" : "prorrogação"}` : ""}</span></div>
+      ${lado(g.fora, g.pf, g.pf > g.pc)}${lado(g.casa, g.pc, g.pc > g.pf)}
+      <div class="cest">Cestinhas: ${[cest(g, g.casa), cest(g, g.fora)].filter(Boolean).join(" · ")}</div></div>`).join("");
   }
 
   function grafico(r, a) {
@@ -323,7 +370,7 @@ function iniciar() {
       || `<tr><td colspan="18" class="vazio">Nada encontrado com esses filtros.</td></tr>`;
     $("#t-lista").textContent = `Comparar ${e.aba}: ${ROT[e.met]}`;
     $("#per-lista").innerHTML = seletor();
-    document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === e.aba));
+    document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", !e.res && b.dataset.aba === e.aba));
     document.querySelectorAll("#rodada button").forEach((b, i) => b.setAttribute("aria-pressed", D.rodada[i] === e.jogo));
     document.querySelectorAll(".so-jog").forEach(x => x.hidden = e.aba !== "jogadores");
     $("#legenda").innerHTML = `<span><i class="am"></i>acima da linha</span><span>sem cor: abaixo</span><span>contorno: igual à linha</span>`
@@ -336,6 +383,14 @@ function iniciar() {
   const tudo = () => { topo(); lista(); };
 
   function trocarMetrica(k) { e.met = k; $("#metrica").value = k; $("#global").value = ""; tudo(); }
+  // A aba Resultados ocupa a página; as demais mostram perfil, jogo a jogo e comparação.
+  function ver(res) {
+    e.res = res;
+    for (const s of ["#perfil","#jogos","#lista"]) $(s).hidden = res;
+    $("#resultados").hidden = !res;
+    $("[data-vis]").setAttribute("aria-pressed", res);
+    document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", !res && b.dataset.aba === e.aba));
+  }
   function trocarAba(aba) {
     e.aba = aba; if (!METRICAS[aba].includes(e.met)) e.met = "pts";
     if (aba === "times" && e.ord === "min") e.ord = "media";
@@ -360,6 +415,7 @@ function iniciar() {
   }
   function abrirSugestao(v) {
     const [a, id] = v.split(":"); $("#busca").value = ""; $("#sugestoes").hidden = true;
+    ver(false);
     if (a !== e.aba) trocarAba(a);
     selecionar(id);
   }
@@ -383,16 +439,23 @@ function iniciar() {
   $("#time").innerHTML = `<option value="">Todos</option>` + Object.entries(T).sort((a, b) => a[1].nome.localeCompare(b[1].nome))
     .map(([id, t]) => `<option value="${id}">${esc(t.nome)}</option>`).join("");
 
+  $("#res-time").innerHTML = $("#time").innerHTML;
+  $("#dia").innerHTML = dias.map(d => `<option value="${d}">${new Date(d + "T12:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}</option>`).join("");
+  $("#dia").onchange = $("#res-time").onchange = resultados;
+  resultados();
+
   // Eventos
   document.addEventListener("click", ev => {
     if (!ev.target.closest(".procura")) $("#sugestoes").hidden = true;
     const a = ev.target.closest("nav a"); // rolagem por script: âncoras não funcionam em visualizadores isolados
-    if (a) { ev.preventDefault(); $(a.getAttribute("href")).scrollIntoView(); return; }
+    if (a) { ev.preventDefault(); ver(false); $(a.getAttribute("href")).scrollIntoView(); return; }
     const b = ev.target.closest("button"); if (!b) return;
     const d = b.dataset;
     if (d.per) { aplicarPeriodo(+d.per); tudo(); }
-    else if (d.aba) trocarAba(d.aba);
+    else if (d.vis) { ver(true); $("#cartao").scrollIntoView(); }
+    else if (d.aba) { ver(false); trocarAba(d.aba); }
     else if (d.met) trocarMetrica(d.met);
+    else if (d.dia) { $("#dia").selectedIndex += +d.dia; resultados(); }
     else if (d.ir) $("#" + d.ir).scrollIntoView();
     else if (d.sug) abrirSugestao(d.sug);
     else if (d.ord) { e.desc = e.ord === d.ord ? !e.desc : d.ord !== "nome"; e.ord = d.ord; lista(); }
@@ -415,6 +478,7 @@ function iniciar() {
       if (r.id === e.sel[e.aba]) jogoAJogo(r);
     }, 150);
   });
+  ver(false);
   trocarAba("jogadores");
 }
 </script>
