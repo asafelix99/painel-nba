@@ -1,0 +1,4 @@
+painel/
+*.log
+__pycache__/
+.claude/

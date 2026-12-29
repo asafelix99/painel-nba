@@ -1,0 +1,44 @@
+# Atualiza e publica o painel no GitHub Pages, sem depender de um PC ligado.
+name: Painel NBA
+on:
+  schedule: # horário UTC
+    - cron: "7 10 * * *" # 07:07 em Brasília: resultados da noite
+    - cron: "7 21 * * *" # 18:07 em Brasília: lesões e linhas
+  workflow_dispatch: # botão "Run workflow"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: painel
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # O banco passa de uma execução para a outra pelo cache; o do repositório é só o ponto de partida.
+      - uses: actions/cache@v6
+        with:
+          path: nba.db
+          key: banco-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: banco-
+      - run: python3 testes.py
+      # Se só alguns jogos falharem, publica com o aviso na página. Se a coleta inteira
+      # falhar, não há página nova e a anterior continua no ar.
+      - run: python3 atualizar.py || test -f painel/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: painel
+      - id: pages
+        uses: actions/deploy-pages@v5

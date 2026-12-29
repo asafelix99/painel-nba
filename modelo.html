@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NBA: últimos 10 jogos</title>
+<style>
+:root{color-scheme:dark;--fundo:#1a1a1b;--sup:#262628;--sup2:#313134;--txt:#f5f5f5;--txt2:#a9a9ae;--borda:#434347;
+  --azul:#5b86e5;--serie:#4f83e0;--over:#2f5fb8;--neutro:#6b6b72;--critico:#ff8a8a}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:radial-gradient(900px 700px at 50% 0,#2b2b2d,transparent) no-repeat var(--fundo);color:var(--txt);
+  font:14px/1.45 "Avenir Next",Avenir,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:28px 16px 56px}
+button,input,select{font:inherit;color:inherit;background:var(--sup);border:1px solid var(--borda);border-radius:6px;padding:6px 10px}
+button{cursor:pointer} :focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.sec{color:var(--txt2)} .aviso{color:var(--critico);font-weight:600}
+/* Cartão de perfil */
+#cartao{position:relative;background:linear-gradient(100deg,#2c2c2e,#1f1f20 70%);box-shadow:0 24px 60px #0009}
+nav{position:relative;z-index:5;display:flex;align-items:center;gap:6px 30px;padding:0 28px;border-bottom:1px solid #4a4a4e;min-height:64px}
+.marca{font-weight:800;font-size:20px;letter-spacing:.04em}
+nav button.ab,nav a{border:0;background:none;padding:22px 0 19px;border-bottom:3px solid transparent;border-radius:0;color:#cfcfd3;text-decoration:none;white-space:nowrap}
+nav button.ab[aria-pressed=true]{color:#fff;font-weight:700;border-color:#fff}
+.procura{position:relative;margin-left:auto}
+.procura input{width:210px;border-radius:20px;padding:7px 14px;background:#1b1b1c}
+#sugestoes{position:absolute;right:0;top:calc(100% + 6px);width:270px;background:var(--sup2);border:1px solid var(--borda);border-radius:8px;overflow:hidden;box-shadow:0 12px 30px #000a}
+#sugestoes button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:0;text-align:left;background:none}
+#sugestoes button:hover,#sugestoes button:focus{background:#434348}
+#perfil{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:500px}
+.fantasma{position:absolute;left:47%;top:24px;transform:translateX(-50%);text-align:center;font-weight:800;line-height:.86;color:#fff;opacity:.045;pointer-events:none;text-transform:uppercase;white-space:nowrap}
+.fantasma b{display:block;font-size:104px;letter-spacing:.03em} .fantasma i{font-style:normal;font-size:300px}
+.foto{position:absolute;right:0;bottom:0;height:94%;max-width:62%;object-fit:contain;object-position:right bottom;filter:drop-shadow(-18px 10px 30px #000a)}
+.foto.time{height:64%;bottom:24%;right:5%;filter:drop-shadow(0 12px 30px #000a)}
+.ident{position:relative;z-index:1;padding:34px 28px 26px;max-width:640px}
+.linha1{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 34px}
+h1{margin:0;font-weight:800;font-size:46px;line-height:1.02;text-transform:uppercase}
+h1 small{display:block;font-weight:300;font-size:22px;color:#c4c4c8;text-transform:none;line-height:1.3}
+.num{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;padding-bottom:3px}
+.num span+span{border-left:1px solid #77777c;padding-left:10px}
+.pilula{border:1.5px solid var(--azul);border-radius:20px;background:#2b3a5c99;font-size:13px;padding:5px 18px;font-weight:600}
+.traco{height:2px;background:var(--azul);width:170px;margin:16px 0;border:0} .traco.l{width:220px}
+.medidas{display:flex;gap:44px;color:var(--txt2);font-size:13px} .medidas b{display:block;color:#fff;font-size:28px;font-weight:600;line-height:1.25} .medidas b small{font-size:13px;color:var(--txt2);font-weight:400;margin-left:3px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 28px;margin:0;font-size:13px} dt{color:var(--txt2)} dd{margin:0;font-weight:700}
+.nota{margin-top:14px;max-width:430px;color:var(--critico);font-size:13px;text-shadow:0 1px 4px #000}
+.faixa{position:relative;z-index:1;overflow-x:auto;background:#47474bb0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 28px}
+.faixa table{min-width:760px} .faixa th,.faixa td{border:0;background:none;position:static;text-align:center;padding:5px 6px}
+.faixa th:first-child,.faixa td:first-child{text-align:left;background:none;position:static}
+.faixa td{font-size:19px;font-weight:600} .faixa td:first-child{font-size:16px;font-weight:500}
+.faixa tbody tr+tr td{border-top:1px solid #6f8fd6} .faixa th{color:#d0d0d4;padding-bottom:0}
+.faixa th button{padding:2px 6px;border-bottom:2px solid transparent;border-radius:0} .faixa th [aria-pressed=true]{color:#fff;border-color:var(--azul);font-weight:800}
+/* Seções */
+section{margin-top:26px;background:var(--sup);padding:22px 28px}
+h2{margin:0;font-size:20px;font-weight:700} .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.filtros label{display:grid;gap:3px;font-size:12px;color:var(--txt2)} .filtros label>*{color:var(--txt);font-size:14px}
+.filtros input,.filtros select{background:#1d1d1f}
+.filtros .check{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--txt);padding-bottom:7px}
+.curto{width:92px}
+.placar{display:flex;gap:26px;font-size:12px;color:var(--txt2)} .placar b{display:block;font-size:24px;color:#fff;line-height:1.2}
+#rodada{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 12px}
+#rodada button{text-align:left;white-space:nowrap;flex:none;background:var(--sup2)}
+#rodada b{display:flex;align-items:center;gap:6px;font-size:15px} #rodada [aria-pressed=true]{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
+.logo{width:32px;height:32px;object-fit:contain;flex:none} #rodada .logo{width:24px;height:24px} .num .logo{width:40px;height:40px}
+.quem{display:flex;align-items:center;gap:10px}
+.rolagem{overflow:auto;max-height:76vh;margin-top:14px;border-top:1px solid var(--borda)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #3a3a3e;white-space:nowrap}
+th{position:sticky;top:0;background:var(--sup);z-index:2;font-size:12px;font-weight:600;color:var(--txt2)}
+th button{border:0;padding:0;background:none;font-weight:600;color:inherit} th[aria-sort] button{color:var(--txt)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--sup);z-index:1} th:first-child{z-index:3}
+#corpo tr:hover td:not(.over),#corpo tr.sel td:not(.over){background:var(--sup2)} #corpo tr.sel td:first-child{box-shadow:inset 3px 0 var(--azul)}
+.nome{border:0;background:none;padding:0;font-weight:600;text-align:left} .nome:hover{text-decoration:underline}
+.sub{display:block;font-size:12px;color:var(--txt2);max-width:230px;overflow:hidden;text-overflow:ellipsis} .lesao{color:var(--critico)}
+td.j{min-width:36px;text-align:center;border-left:2px solid var(--sup);color:var(--txt2)}
+td.j.over{background:var(--over);color:#fff;font-weight:650} td.j.push{box-shadow:inset 0 0 0 1px var(--txt2)}
+td input{width:66px;text-align:right;padding:3px 5px;background:#1d1d1f} .forte{font-weight:650}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:12px;color:var(--txt2)}
+.am{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--over);vertical-align:-2px;margin-right:5px}
+.vazio{padding:32px;text-align:center;color:var(--txt2)}
+svg{display:block;width:100%;min-width:620px;height:auto;margin:14px 0} svg text{fill:var(--txt2);font-size:12px} svg .v{fill:var(--txt);font-weight:650;font-size:13px}
+tfoot td{font-weight:650} tfoot tr:first-child td{border-top:2px solid var(--txt2)}
+#rodape{margin-top:18px;font-size:12px}
+@media (max-width:760px){main{padding:0 0 40px} nav{flex-wrap:wrap;padding:0 16px;gap:0 20px} nav button.ab,nav a{padding:12px 0 9px}
+  .procura{width:100%;margin:0 0 12px} .procura input,#sugestoes{width:100%} .ident{padding:24px 16px} section{padding:20px 16px} .faixa{padding:8px 16px}
+  h1{font-size:36px} .ident{order:1} .faixa{order:3} .foto,.foto.time{order:2;position:static;height:210px;max-width:100%;margin:0 auto} .foto.time{height:150px;margin-bottom:18px} .fantasma{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div id="cartao">
+    <nav aria-label="Principal"><span class="marca">NBA</span>
+      <button class="ab" data-aba="jogadores">Jogadores</button><button class="ab" data-aba="times">Times</button>
+      <a href="#jogos">Jogo a jogo</a><a href="#lista">Comparar</a>
+      <div class="procura"><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar jogador ou time" autocomplete="off"><div id="sugestoes" hidden></div></div>
+    </nav>
+    <div id="perfil"><div class="ident"><p class="aviso" id="aviso" role="status"></p></div></div>
+  </div>
+  <section id="jogos" aria-live="off"></section>
+  <section id="lista">
+    <div class="cab"><h2 id="t-lista"></h2><div class="filtros">
+      <label>Métrica<select id="metrica"></select></label>
+      <label>Time<select id="time"></select></label>
+      <label class="so-jog">Minutos (mín.)<input id="minimo" class="curto" type="number" min="0" max="48" value="15"></label>
+      <label>Linha para todos<input id="global" class="curto" type="number" step="0.5" placeholder="ex.: 19.5"></label>
+      <label class="check"><input id="proxima" type="checkbox"> Só próxima rodada</label>
+      <button id="limpar">Limpar linhas</button></div></div>
+    <div id="rodada" aria-label="Próxima rodada"></div>
+    <div class="rolagem"><table><thead id="cab"></thead><tbody id="corpo"></tbody></table></div>
+    <div class="legenda" id="legenda"></div>
+  </section>
+  <div id="rodape" class="sec"></div>
+</main>
+
+<script>/*DADOS*/</script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const ROT = {pts:"Pontos",ast:"Assistências",reb:"Rebotes",stl:"Roubos",blk:"Tocos",tpm:"Cestas de 3",tpa:"Tentativas de 3",tov:"Turnovers",pf:"Faltas",min:"Minutos",
+  pra:"Pts+Reb+Ast",pr:"Pts+Reb",pa:"Pts+Ast",ra:"Reb+Ast",sofridos:"Pontos sofridos",total:"Total do jogo",saldo:"Saldo (handicap)"};
+const SIG = {min:"MIN",pts:"PTS",reb:"REB",ast:"AST",stl:"STL",blk:"BLK",tpm:"3PM",tpa:"3PA",tov:"TO",pf:"PF",sofridos:"SOFR",total:"TOTAL",saldo:"SALDO"};
+const METRICAS = {jogadores:["pts","ast","reb","stl","blk","tpm","tpa","tov","pf","min","pra","pr","pa","ra"],
+  times:["pts","ast","reb","stl","blk","tpm","tpa","tov","pf","min","sofridos","total","saldo"]};
+const LESAO = {"Out":"Fora","Day-To-Day":"Dia a dia","Questionable":"Dúvida","Doubtful":"Improvável","Probable":"Provável","Suspension":"Suspenso"};
+const POS = {G:"Armador",F:"Ala",C:"Pivô"};
+const n1 = v => v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const nl = v => v.toLocaleString("pt-BR",{maximumFractionDigits:1});
+const dia = d => d.slice(8,10)+"/"+d.slice(5,7);
+
+const D = window.DADOS;
+if (!D) { $("#aviso").textContent = "Sem dados: rode atualizar.py e abra painel/index.html."; document.querySelectorAll("section").forEach(s => s.hidden = true); }
+else iniciar();
+
+function iniciar() {
+  const T = D.nomes_times, sigla = id => T[id]?.sigla ?? "?";
+  // Imagens vêm da ESPN; sem internet, somem e o texto continua.
+  const espn = (c, w, h) => `https://a.espncdn.com/combiner/i?img=/i/${c}.png&w=${w}&h=${h}`;
+  const urlLogo = (id, t) => espn("teamlogos/nba/500-dark/" + encodeURIComponent(sigla(id).toLowerCase()), t, t);
+  const logo = id => `<img class="logo" alt="" loading="lazy" onerror="this.remove()" src="${urlLogo(id, 120)}">`;
+  const prox = {};
+  for (const g of D.rodada) {
+    const s = g.spread_casa;
+    prox[g.casa] = {g, adv:g.fora, casa:1, spread:s};
+    prox[g.fora] = {g, adv:g.casa, casa:0, spread:s == null ? null : -s};
+  }
+  // Linhas digitadas valem só para a rodada em que foram digitadas.
+  const chaveRodada = D.rodada[0]?.data ?? D.ultima_rodada;
+  let linhas = {};
+  try { const g = JSON.parse(localStorage.getItem("nba-linhas")); if (g?.rodada === chaveRodada) linhas = g.linhas; } catch {}
+  const salvar = () => { try { localStorage.setItem("nba-linhas", JSON.stringify({rodada:chaveRodada, linhas})); } catch {} };
+
+  const base = {jogadores:D.jogadores, times:D.times.map(t => ({...t, nome:T[t.id].nome}))};
+  const e = {aba:"jogadores", met:"pts", ord:"media", desc:true, jogo:null, sel:{}};
+  const chave = r => `${e.aba}:${r.id}:${e.met}`;
+  const timeDe = r => e.aba === "times" ? r.id : r.time;
+  const achar = id => base[e.aba].find(r => r.id === +id);
+  // Abre no maior pontuador disponível da próxima rodada.
+  for (const a in base) {
+    const o = [...base[a]].sort((x, y) => y.resumo.pts.media - x.resumo.pts.media);
+    e.sel[a] = (o.find(r => prox[a === "times" ? r.id : r.time] && !r.lesao && !r.ausencias && r.jogos.length === 10) ?? o[0]).id;
+  }
+
+  function linhaDe(r) {
+    const propria = linhas[chave(r)];
+    if (propria != null) return {v:propria, origem:"sua linha"};
+    const g = $("#global").value;
+    if (g !== "" && isFinite(g)) return {v:+g, origem:"linha para todos"};
+    const p = prox[r.id];
+    if (e.aba === "times" && p) {
+      if (e.met === "total" && p.g.total != null) return {v:p.g.total, origem:p.g.fonte};
+      if (e.met === "saldo" && p.spread != null) return {v:-p.spread, origem:p.g.fonte};
+    }
+    const m = r.resumo[e.met].mediana;
+    return {v:Number.isInteger(m) ? (e.met === "saldo" ? m - .5 : Math.max(.5, m - .5)) : m, origem:"referência pela mediana"};
+  }
+  function acerto(r) {
+    const L = linhaDe(r), v = r.jogos.map(j => j[e.met]);
+    const over = v.filter(x => x > L.v).length, push = v.filter(x => x === L.v).length;
+    return {...L, over, push, under:v.length - over - push, n:v.length, pct:over / v.length};
+  }
+  function alertas(r) {
+    const al = [];
+    if (r.lesao) al.push(LESAO[r.lesao.status] ?? r.lesao.status);
+    if (r.ausencias) al.push(`não atuou ${r.ausencias === 1 ? "no último jogo" : `nos últimos ${r.ausencias} jogos`}`);
+    if (r.jogos.length < 10) al.push(`só ${r.jogos.length} jogo${r.jogos.length > 1 ? "s" : ""}`);
+    return al.join(" · ");
+  }
+  const quando = iso => new Date(iso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+  function perfil(r) {
+    const time = e.aba === "times", id = timeDe(r), p = prox[id], f = r.ficha ?? {};
+    const partes = r.nome.split(" "), corte = !time ? 1 : r.nome.endsWith("Trail Blazers") ? partes.length - 2 : partes.length - 1;
+    const nome = partes.slice(0, corte).join(" "), sobre = partes.slice(corte).join(" ") || nome;
+    const v = r.jogos.filter(j => j.saldo > 0).length;
+    const medidas = time ? [["Últimos 10", `${v}<small>V</small> ${r.jogos.length - v}<small>D</small>`], ["Saldo médio", (r.resumo.saldo.media > 0 ? "+" : "") + n1(r.resumo.saldo.media)]]
+      : [f.cm && ["Altura", `${nl(f.cm / 100).length < 4 ? (f.cm / 100).toFixed(2).replace(".", ",") : (f.cm / 100).toLocaleString("pt-BR",{minimumFractionDigits:2})}<small>m</small>`], f.kg && ["Peso", `${f.kg}<small>kg</small>`]].filter(Boolean);
+    const conf = p ? `${p.casa ? "vs" : "@"} ${sigla(p.adv)}, ${quando(p.g.inicio)}` : "sem jogo na próxima rodada";
+    const spread = p?.spread != null ? `${sigla(id)} ${p.spread > 0 ? "+" : ""}${nl(p.spread)}` : "";
+    const ficha = (time ? [["Próximo jogo", conf], ["Handicap", spread], ["Total", p?.g.total != null && nl(p.g.total)], ["Linhas", p?.g.fonte]]
+      : [["Nascimento", f.nasc && f.nasc.split("-").reverse().join("/")], [f.facul ? "Faculdade" : "País", f.facul ?? f.pais], ["Estreia na NBA", f.estreia], ["Próximo jogo", conf]]).filter(x => x[1]);
+    const cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), al = time ? "" : alertas(r);
+    const faixa = (t, fn) => `<tr><td>${t}</td>${cols.map(k => `<td>${fn(r.resumo[k])}</td>`).join("")}</tr>`;
+    $("#perfil").innerHTML = `<div class="fantasma" aria-hidden="true"><b>${esc(sobre)}</b><i>${esc(time ? sigla(id) : f.num ?? "")}</i></div>
+      <img class="foto ${time ? "time" : ""}" alt="${time ? "" : "Foto de " + esc(r.nome)}" onerror="this.remove()" src="${time ? urlLogo(id, 500) : espn("headshots/nba/players/full/" + r.id, 1040, 760)}">
+      <div class="ident"><div class="linha1"><h1><small>${esc(nome)}</small>${esc(sobre)}</h1>
+        <div class="num">${logo(id)}${time ? `<span>${esc(sigla(id))}</span>` : `${f.num ? `<span>#${esc(f.num)}</span>` : ""}<span title="${POS[r.pos] ?? ""}">${esc(r.pos)}</span>`}</div>
+        <button class="pilula" data-ir="jogos">Ver jogos</button></div>
+        <hr class="traco">${medidas.length ? `<div class="medidas">${medidas.map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join("")}</div><hr class="traco l">` : ""}
+        <dl>${ficha.map(([a, b]) => `<dt>${a}:</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+        ${al ? `<div class="nota"><b>${esc(al)}</b>${r.lesao?.nota ? `<br><span lang="en">${esc(r.lesao.nota)}</span>` : ""}</div>` : ""}</div>
+      <div class="faixa"><table><thead><tr><th>Últimos ${r.jogos.length} jogos</th>${cols.map(k => `<th><button data-met="${k}" aria-pressed="${k === e.met}" title="${ROT[k]}">${SIG[k]}</button></th>`).join("")}</tr></thead>
+        <tbody>${faixa("Média", x => n1(x.media))}${faixa("Mediana", x => nl(x.mediana))}</tbody></table></div>`;
+  }
+
+  function jogoAJogo(r) {
+    const a = acerto(r), cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), pc = x => `${x}/${a.n} <small class="sec">${Math.round(100 * x / a.n)}%</small>`;
+    const linha = (t, f) => `<tr><td>${t}</td>${cols.map(k => `<td>${f(k)}</td>`).join("")}</tr>`;
+    $("#jogos").innerHTML = `<div class="cab"><div><h2>${esc(r.nome)}: ${ROT[e.met]}</h2><span class="sec">Média ${n1(r.resumo[e.met].media)}, mediana ${nl(r.resumo[e.met].mediana)}</span></div>
+      <div class="filtros"><label>Métrica<select id="metrica2">${METRICAS[e.aba].map(k => `<option value="${k}" ${k === e.met ? "selected" : ""}>${ROT[k]}</option>`).join("")}</select></label>
+        <label>Linha (${esc(a.origem)})<input class="curto" type="number" step="0.5" data-linha="${r.id}" value="${linhas[chave(r)] ?? ""}" placeholder="${a.v}"></label>
+        <div class="placar"><span>Over<b>${pc(a.over)}</b></span><span>Under<b>${pc(a.under)}</b></span></div></div></div>
+      <div style="overflow-x:auto">${grafico(r, a)}<table><thead><tr><th>Jogo</th>${cols.map(k => `<th title="${ROT[k]}">${SIG[k]}</th>`).join("")}</tr></thead>
+      <tbody>${r.jogos.map(j => linha(`${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}${j.tit === 0 ? ' <span class="sec">(banco)</span>' : ""}`, k => j[k])).join("")}</tbody>
+      <tfoot>${linha("Média", k => n1(r.resumo[k].media))}${linha("Mediana", k => nl(r.resumo[k].mediana))}</tfoot></table></div>`;
+  }
+
+  function grafico(r, a) {
+    const js = [...r.jogos].reverse(), W = 1100, H = 260, cima = 26, baixo = 40, dir = 76;
+    const vs = js.map(j => j[e.met]), max = Math.max(...vs, a.v, 1), min = Math.min(0, ...vs, a.v);
+    const y = v => cima + (max - v) / (max - min) * (H - cima - baixo), passo = (W - dir) / js.length, larg = Math.min(46, passo - 10);
+    const barras = js.map((j, i) => {
+      const v = vs[i], x = i * passo + (passo - larg) / 2, y0 = y(0), y1 = y(v), h = Math.abs(y1 - y0), q = Math.min(4, h), s = v >= 0 ? 1 : -1;
+      return `<g><title>${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}: ${v} em ${j.min} min</title>
+        <rect x="${i * passo}" y="0" width="${passo}" height="${H}" fill="transparent"/>
+        <path fill="var(${v > a.v ? "--serie" : "--neutro"})" d="M${x},${y0}V${y1 + s * q}q0,${-s * q} ${q},${-s * q}H${x + larg - q}q${q},0 ${q},${s * q}V${y0}Z"/>
+        <text x="${x + larg / 2}" y="${H - 20}" text-anchor="middle">${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}</text>
+        <text x="${x + larg / 2}" y="${H - 5}" text-anchor="middle">${dia(j.data)}</text></g>`;
+    }).join("");
+    // Valores por cima da linha tracejada, com contorno do fundo, para continuarem legíveis.
+    const rotulos = js.map((j, i) => `<text class="v" x="${i * passo + passo / 2}" y="${vs[i] >= 0 ? y(vs[i]) - 6 : y(vs[i]) + 15}" text-anchor="middle" stroke="var(--sup)" stroke-width="5" paint-order="stroke">${vs[i]}</text>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ROT[e.met]} por jogo, do mais antigo ao mais recente">${barras}
+      <line x1="0" x2="${W - dir}" y1="${y(0)}" y2="${y(0)}" stroke="var(--borda)"/>
+      <line x1="0" x2="${W - dir}" y1="${y(a.v)}" y2="${y(a.v)}" stroke="var(--txt)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${W - dir + 6}" y="${y(a.v) + 4}">linha ${nl(a.v)}</text>${rotulos}</svg>`;
+  }
+
+  function cabecalho() {
+    const c = (id, t, dica="") => `<th ${e.ord === id ? `aria-sort="${e.desc ? "descending" : "ascending"}"` : ""} title="${dica}"><button data-ord="${id}">${t}${e.ord === id ? (e.desc ? " ↓" : " ↑") : ""}</button></th>`;
+    $("#cab").innerHTML = "<tr>" + c("nome", e.aba === "times" ? "Time" : "Jogador") + (e.aba === "jogadores" ? c("min","MIN","Média de minutos") : "")
+      + c("media","Média") + c("mediana","Mediana") + "<th>Linha</th>" + c("pct","Over","Jogos acima da linha") + c("under","Under","Jogos abaixo da linha")
+      + Array.from({length:10}, (_, i) => `<th style="text-align:center" title="${i ? i + 1 + "º jogo mais recente" : "Jogo mais recente"}">${i ? i + 1 : "Últ."}</th>`).join("") + "</tr>";
+  }
+
+  function linhaHTML(r) {
+    const a = acerto(r), s = r.resumo[e.met], id = timeDe(r), p = prox[id], al = alertas(r);
+    const conf = p ? `próx.: ${p.casa ? "vs" : "@"} ${sigla(p.adv)}` : "";
+    const sub = e.aba === "times" ? [sigla(r.id), conf] : [sigla(r.time), r.pos, conf];
+    const cel = Array.from({length:10}, (_, i) => {
+      const j = r.jogos[i]; if (!j) return `<td class="j">–</td>`;
+      const v = j[e.met], k = v > a.v ? "over" : v === a.v ? "push" : "";
+      return `<td class="j ${k}" title="${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}, ${j.min} min">${v}</td>`;
+    }).join("");
+    const pc = x => `${x}/${a.n} <span class="sec">${Math.round(100 * x / a.n)}%</span>`;
+    return `<td><div class="quem">${logo(id)}<div><button class="nome" data-id="${r.id}">${esc(r.nome)}</button><span class="sub">${esc(sub.filter(Boolean).join(" · "))}</span>`
+      + (al ? `<span class="sub lesao" title="${esc(r.lesao?.nota)}">${esc(al)}</span>` : "") + "</div></div></td>"
+      + (e.aba === "jogadores" ? `<td>${n1(r.resumo.min.media)}</td>` : "")
+      + `<td class="forte">${n1(s.media)}</td><td class="forte">${nl(s.mediana)}</td>`
+      + `<td><input type="number" step="0.5" data-linha="${r.id}" value="${linhas[chave(r)] ?? ""}" placeholder="${a.v}" title="${esc(a.origem)}" aria-label="Linha de ${esc(r.nome)}"></td>`
+      + `<td>${pc(a.over)}</td><td>${pc(a.under)}</td>` + cel;
+  }
+
+  const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  function lista() {
+    const t = $("#time").value, m = +$("#minimo").value || 0;
+    const rs = base[e.aba].filter(r => {
+      const id = timeDe(r);
+      return (!t || id === +t) && (!$("#proxima").checked || prox[id])
+        && (!e.jogo || id === e.jogo.casa || id === e.jogo.fora) && (e.aba === "times" || r.resumo.min.media >= m);
+    });
+    const val = {nome:r => r.nome, min:r => r.resumo.min.media, media:r => r.resumo[e.met].media,
+      mediana:r => r.resumo[e.met].mediana, pct:r => acerto(r).pct, under:r => { const a = acerto(r); return a.under / a.n; }}[e.ord];
+    const c = rs.map(r => [val(r), r]).sort(([a, x], [b, y]) =>
+      (typeof a === "string" ? a.localeCompare(b) : a - b) * (e.desc ? -1 : 1) || y.resumo[e.met].media - x.resumo[e.met].media);
+    cabecalho();
+    $("#corpo").innerHTML = c.map(([, r]) => `<tr data-r="${r.id}" class="${r.id === e.sel[e.aba] ? "sel" : ""}">${linhaHTML(r)}</tr>`).join("")
+      || `<tr><td colspan="17" class="vazio">Nada encontrado com esses filtros.</td></tr>`;
+    $("#t-lista").textContent = `Comparar ${e.aba}: ${ROT[e.met]}`;
+    document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === e.aba));
+    document.querySelectorAll("#rodada button").forEach((b, i) => b.setAttribute("aria-pressed", D.rodada[i] === e.jogo));
+    document.querySelectorAll(".so-jog").forEach(x => x.hidden = e.aba !== "jogadores");
+    $("#legenda").innerHTML = `<span><i class="am"></i>acima da linha</span><span>sem cor: abaixo</span><span>contorno: igual à linha</span>`
+      + `<span>Linha em cinza: ${e.aba === "times" && ["total","saldo"].includes(e.met) ? "da casa de apostas quando houver, senão " : ""}referência pela mediana, não é linha de casa. Digite a sua.</span>`
+      + (e.met === "saldo" ? "<span>Handicap -4,5 equivale à linha 4,5 de saldo.</span>" : "")
+      + `<span>10 jogos é amostra pequena: hit rate passado não é probabilidade.</span>`;
+  }
+  const topo = () => { const r = achar(e.sel[e.aba]); perfil(r); jogoAJogo(r); };
+  const tudo = () => { topo(); lista(); };
+
+  function trocarMetrica(k) { e.met = k; $("#metrica").value = k; $("#global").value = ""; tudo(); }
+  function trocarAba(aba) {
+    e.aba = aba; if (!METRICAS[aba].includes(e.met)) e.met = "pts";
+    if (aba === "times" && e.ord === "min") e.ord = "media";
+    $("#metrica").innerHTML = METRICAS[aba].map(k => `<option value="${k}">${ROT[k]}</option>`).join("");
+    trocarMetrica(e.met);
+  }
+  function selecionar(id) {
+    e.sel[e.aba] = +id; topo();
+    document.querySelectorAll("#corpo tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.r === String(id)));
+    $("#cartao").scrollIntoView();
+  }
+
+  // Busca do menu: jogadores e times juntos
+  function sugerir() {
+    const q = semAcento($("#busca").value.trim()), s = $("#sugestoes");
+    const achados = !q ? [] : [...base.times.map(r => ["times", r]), ...base.jogadores.map(r => ["jogadores", r])]
+      .filter(([a, r]) => semAcento(r.nome + (a === "times" ? " " + sigla(r.id) : "")).includes(q))
+      .sort((a, b) => (b[0] === "times") - (a[0] === "times") || b[1].resumo.min.media - a[1].resumo.min.media).slice(0, 7);
+    s.innerHTML = achados.map(([a, r]) => `<button data-sug="${a}:${r.id}">${logo(a === "times" ? r.id : r.time)}${esc(r.nome)}</button>`).join("")
+      || `<div class="vazio">Nada encontrado.</div>`;
+    s.hidden = !q;
+  }
+  function abrirSugestao(v) {
+    const [a, id] = v.split(":"); $("#busca").value = ""; $("#sugestoes").hidden = true;
+    if (a !== e.aba) trocarAba(a);
+    selecionar(id);
+  }
+  $("#busca").oninput = sugerir;
+  $("#busca").onkeydown = ev => {
+    if (ev.key === "Enter") { const b = $("#sugestoes [data-sug]"); if (b) abrirSugestao(b.dataset.sug); }
+    if (ev.key === "Escape") $("#sugestoes").hidden = true;
+  };
+
+  // Partes fixas
+  const ger = new Date(D.gerado), avisos = [];
+  if (Date.now() - ger > 36e5 * 30) avisos.push("Dados com mais de 30 horas: rode a atualização.");
+  if (D.falhas) avisos.push(`${D.falhas} jogo(s) não puderam ser baixados.`);
+  if (!D.lesoes_ok) avisos.push("Lesões indisponíveis nesta atualização.");
+  if (avisos.length) $("#cartao").insertAdjacentHTML("beforebegin", `<p class="aviso" role="status" style="padding:0 16px">${esc(avisos.join(" "))}</p>`);
+  $("#rodape").innerHTML = `<span style="padding:0 16px">Temporada ${D.temporada} · ${D.total_jogos} jogos · última rodada ${dia(D.ultima_rodada)} · atualizado em ${ger.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})} · dados e fotos: ESPN</span>`;
+  $("#rodada").innerHTML = D.rodada.map((g, i) => {
+    const o = [g.spread_casa != null && `${sigla(g.casa)} ${g.spread_casa > 0 ? "+" : ""}${nl(g.spread_casa)}`, g.total != null && `total ${nl(g.total)}`].filter(Boolean).join(" · ");
+    return `<button data-jogo="${i}" title="${esc(g.fonte ? "Linhas: " + g.fonte : "")}"><b>${logo(g.fora)}${esc(sigla(g.fora))} @ ${logo(g.casa)}${esc(sigla(g.casa))}</b><span class="sec">${quando(g.inicio)}${o ? " · " + esc(o) : ""}</span></button>`;
+  }).join("") || `<span class="sec">Nenhum jogo agendado nos próximos dias.</span>`;
+  $("#time").innerHTML = `<option value="">Todos</option>` + Object.entries(T).sort((a, b) => a[1].nome.localeCompare(b[1].nome))
+    .map(([id, t]) => `<option value="${id}">${esc(t.nome)}</option>`).join("");
+
+  // Eventos
+  document.addEventListener("click", ev => {
+    if (!ev.target.closest(".procura")) $("#sugestoes").hidden = true;
+    const a = ev.target.closest("nav a"); // rolagem por script: âncoras não funcionam em visualizadores isolados
+    if (a) { ev.preventDefault(); $(a.getAttribute("href")).scrollIntoView(); return; }
+    const b = ev.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.aba) trocarAba(d.aba);
+    else if (d.met) trocarMetrica(d.met);
+    else if (d.ir) $("#" + d.ir).scrollIntoView();
+    else if (d.sug) abrirSugestao(d.sug);
+    else if (d.ord) { e.desc = e.ord === d.ord ? !e.desc : d.ord !== "nome"; e.ord = d.ord; lista(); }
+    else if (d.jogo) { const g = D.rodada[d.jogo]; e.jogo = e.jogo === g ? null : g; lista(); }
+    else if (d.id) selecionar(d.id);
+    else if (b.id === "limpar") { linhas = {}; $("#global").value = ""; salvar(); tudo(); }
+  });
+  $("#metrica").onchange = ev => trocarMetrica(ev.target.value);
+  $("#global").oninput = tudo; $("#minimo").oninput = lista;
+  for (const s of ["#time","#proxima"]) $(s).onchange = lista;
+  // "change" e não "input": só redesenha quando a digitação termina.
+  document.addEventListener("change", ev => {
+    if (ev.target.id === "metrica2") return trocarMetrica(ev.target.value);
+    const id = ev.target.dataset.linha; if (!id) return;
+    const r = achar(id), v = ev.target.value;
+    if (v === "") delete linhas[chave(r)]; else linhas[chave(r)] = +v;
+    salvar();
+    setTimeout(() => { // depois que o foco ou o clique que encerrou a digitação se resolver
+      const tr = $(`#corpo tr[data-r="${id}"]`); if (tr) tr.innerHTML = linhaHTML(r);
+      if (r.id === e.sel[e.aba]) jogoAJogo(r);
+    }, 150);
+  });
+  trocarAba("jogadores");
+}
+</script>
+</body>
+</html>

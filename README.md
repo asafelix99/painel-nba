@@ -1,0 +1,30 @@
+# Painel NBA: últimos 10 jogos
+
+Requer só Python 3.11+ (sem pacotes extras).
+
+- **Atualizar:** `python atualizar.py`. A primeira carga baixa a temporada toda; as seguintes, só jogos novos e os dos últimos 2 dias (correções oficiais).
+- **Abrir:** clique duplo em `painel/index.html`. Recarregue a página depois de atualizar.
+- **Agendar (07:00 e 18:00):** `powershell -ExecutionPolicy Bypass -File agendar.ps1`. Rode na pasta definitiva; se mover a pasta, rode de novo. Para remover, acrescente `-Remover`.
+- **Testar:** `python testes.py`
+
+| Arquivo | Papel |
+|---|---|
+| `coletor.py` | API pública da ESPN → `nba.db` (SQLite) |
+| `metricas.py` | Janela de 10 jogos, média e mediana |
+| `atualizar.py` | Executa tudo e gera `painel/index.html` |
+| `modelo.html` | Visual do painel (edite aqui, não em `painel/index.html`) |
+| `atualizacao.log` | Resultado de cada execução |
+
+## Versão online
+
+`.github/workflows/painel.yml` atualiza e publica no GitHub Pages às 07:07 e 18:07 (Brasília). O GitHub pode atrasar alguns minutos e desativa o agendamento após 60 dias sem alterações no repositório; para religar, aba **Actions** → **Painel NBA** → **Enable workflow**.
+
+## Regras
+
+- 3PM/3PA: bolas de 3 convertidas/tentadas. TO: turnovers; no time, inclui os coletivos, por isso pode passar da soma dos jogadores.
+- Jogador: os 10 últimos jogos **em que atuou**. Ausências não contam como zero e aparecem como aviso.
+- Temporada regular, play-in, playoffs e final da NBA Cup entram; pré-temporada e All-Star não.
+- Minutos vêm arredondados da ESPN. Minutos do time: 240, mais 25 por prorrogação.
+- Um box score cuja soma de pontos não bate com o placar é recusado e tentado de novo na próxima execução.
+- Linhas digitadas ficam no navegador e valem até a rodada seguinte.
+- A API da ESPN é pública, mas não documentada: pode mudar sem aviso. Nesse caso o painel mantém os últimos dados e mostra um alerta após 30 horas.
