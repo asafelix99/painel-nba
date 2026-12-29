@@ -17,6 +17,8 @@ Requer só Python 3.11+ (sem pacotes extras).
 
 ## Versão online
 
+https://asafelix99.github.io/painel-nba/
+
 `.github/workflows/painel.yml` atualiza e publica no GitHub Pages às 07:07 e 18:07 (Brasília). O GitHub pode atrasar alguns minutos e desativa o agendamento após 60 dias sem alterações no repositório; para religar, aba **Actions** → **Painel NBA** → **Enable workflow**.
 
 ## Regras
