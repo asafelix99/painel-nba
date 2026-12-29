@@ -4,7 +4,7 @@
 
 https://asafelix99.github.io/painel-nba/
 
-Média, mínimo, total e hit rate na temporada toda, nos últimos 10 ou nos últimos 5 jogos de cada jogador e time. Atualizado todo dia por volta das 07:07 e 18:07 (Brasília).
+Média, mínimo, total e hit rate na temporada toda, nos últimos 10 ou nos últimos 5 jogos de cada jogador e time. Atualizado várias vezes ao dia, de manhã e antes dos jogos.
 
 ## Rodar no computador
 
@@ -25,7 +25,7 @@ Requer só Python 3.11+ (sem pacotes extras).
 
 ## Versão online
 
-`.github/workflows/painel.yml` atualiza e publica no GitHub Pages às 07:07 e 18:07 (Brasília). O GitHub pode atrasar alguns minutos e desativa o agendamento após 60 dias sem alterações no repositório; para religar, aba **Actions** → **Painel NBA** → **Enable workflow**.
+`.github/workflows/painel.yml` atualiza e publica no GitHub Pages seis vezes ao dia, das 05:23 às 19:23 (Brasília). O GitHub pode atrasar horas ou pular um horário; os outros servem de reserva. Ele também desativa o agendamento após 60 dias sem alterações no repositório; para religar, aba **Actions** → **Painel NBA** → **Enable workflow**.
 
 ## Regras
 
