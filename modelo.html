@@ -201,7 +201,7 @@ function iniciar() {
     const ficha = (time ? [["Próximo jogo", conf], ["Handicap", spread], ["Total", p?.g.total != null && nl(p.g.total)], ["Linhas", p?.g.fonte]]
       : [["Nascimento", f.nasc && f.nasc.split("-").reverse().join("/")], [f.facul ? "Faculdade" : "País", f.facul ?? f.pais], ["Estreia na NBA", f.estreia], ["Próximo jogo", conf]]).filter(x => x[1]);
     const cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), al = time ? "" : alertas(r);
-    const faixa = (t, fn) => `<tr><td>${t}</td>${cols.map(k => `<td>${fn(r.resumo[k])}</td>`).join("")}</tr>`;
+    const faixa = (t, fn) => `<tr><td>${t}</td>${cols.map(k => `<td>${fn(k)}</td>`).join("")}</tr>`;
     $("#perfil").innerHTML = `<div class="fantasma" aria-hidden="true"><b>${esc(sobre)}</b><i>${esc(time ? sigla(id) : f.num ?? "")}</i></div>
       <img class="foto ${time ? "time" : ""}" alt="${time ? "" : "Foto de " + esc(r.nome)}" onerror="this.remove()" src="${time ? urlLogo(id, 500) : espn("headshots/nba/players/full/" + r.id, 1040, 760)}">
       <div class="ident"><div class="linha1"><h1><small>${esc(nome)}</small>${esc(sobre)}</h1>
@@ -211,7 +211,7 @@ function iniciar() {
         <dl>${ficha.map(([a, b]) => `<dt>${a}:</dt><dd>${esc(b)}</dd>`).join("")}</dl>
         ${al ? `<div class="nota"><b>${esc(al)}</b>${r.lesao?.nota ? `<br><span lang="en">${esc(r.lesao.nota)}</span>` : ""}</div>` : ""}</div>
       <div class="faixa"><table><thead><tr><th>Últimos ${r.jogos.length} jogos</th>${cols.map(k => `<th><button data-met="${k}" aria-pressed="${k === e.met}" title="${ROT[k]}">${SIG[k]}</button></th>`).join("")}</tr></thead>
-        <tbody>${faixa("Média", x => n1(x.media))}${faixa("Mediana", x => nl(x.mediana))}</tbody></table></div>`;
+        <tbody>${faixa("Média", k => n1(r.resumo[k].media))}${faixa("Total", k => nl(r.jogos.reduce((s, j) => s + j[k], 0)))}</tbody></table></div>`;
   }
 
   function jogoAJogo(r) {
