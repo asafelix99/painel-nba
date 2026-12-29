@@ -1,5 +1,13 @@
 # Painel NBA: últimos 10 jogos
 
+## 🏀 [Abrir o painel](https://asafelix99.github.io/painel-nba/)
+
+https://asafelix99.github.io/painel-nba/
+
+Média, mínimo, total e hit rate dos últimos 10 jogos de cada jogador e time. Atualizado todo dia por volta das 07:07 e 18:07 (Brasília).
+
+## Rodar no computador
+
 Requer só Python 3.11+ (sem pacotes extras).
 
 - **Atualizar:** `python atualizar.py`. A primeira carga baixa a temporada toda; as seguintes, só jogos novos e os dos últimos 2 dias (correções oficiais).
@@ -16,8 +24,6 @@ Requer só Python 3.11+ (sem pacotes extras).
 | `atualizacao.log` | Resultado de cada execução |
 
 ## Versão online
-
-https://asafelix99.github.io/painel-nba/
 
 `.github/workflows/painel.yml` atualiza e publica no GitHub Pages às 07:07 e 18:07 (Brasília). O GitHub pode atrasar alguns minutos e desativa o agendamento após 60 dias sem alterações no repositório; para religar, aba **Actions** → **Painel NBA** → **Enable workflow**.
 
