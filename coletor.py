@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS times (
 CREATE TABLE IF NOT EXISTS jogos (
   id INTEGER PRIMARY KEY, temporada INTEGER NOT NULL, inicio_utc TEXT NOT NULL,
   data TEXT NOT NULL, casa_id INTEGER NOT NULL, fora_id INTEGER NOT NULL,
-  pts_casa INTEGER NOT NULL, pts_fora INTEGER NOT NULL, periodos INTEGER NOT NULL);
+  pts_casa INTEGER NOT NULL, pts_fora INTEGER NOT NULL, periodos INTEGER NOT NULL,
+  copa INTEGER NOT NULL DEFAULT 0);  -- 1 = final da NBA Cup, fora da estatística oficial
 CREATE TABLE IF NOT EXISTS jogador_jogo (
   jogo_id INTEGER NOT NULL REFERENCES jogos(id), jogador_id INTEGER NOT NULL,
   nome TEXT NOT NULL, posicao TEXT, time_id INTEGER NOT NULL, titular INTEGER NOT NULL,
@@ -56,6 +57,8 @@ def conectar(caminho):
         con.executescript("DROP TABLE IF EXISTS jogador_jogo; DROP TABLE IF EXISTS time_jogo;"
                           f"DROP TABLE IF EXISTS jogos; PRAGMA user_version = {VERSAO_BANCO};")
     con.executescript(ESQUEMA)
+    if "copa" not in [c[1] for c in con.execute("PRAGMA table_info(jogos)")]:
+        con.execute("ALTER TABLE jogos ADD COLUMN copa INTEGER NOT NULL DEFAULT 0")
     return con
 
 
@@ -107,6 +110,7 @@ def resumir_evento(e):
         "fora": int(lados["away"]["team"]["id"]),
         "pts_casa": int(lados["home"].get("score") or 0),
         "pts_fora": int(lados["away"].get("score") or 0),
+        "copa": int((comp.get("type") or {}).get("abbreviation") == "CC"),
         "odds": (comp.get("odds") or [None])[0],
     }
 
@@ -168,9 +172,9 @@ def gravar(con, jogo, jogadores, times):
     with con:
         for tabela in ("jogador_jogo", "time_jogo"):
             con.execute(f"DELETE FROM {tabela} WHERE jogo_id=?", (jogo["id"],))
-        con.execute("INSERT OR REPLACE INTO jogos VALUES (?,?,?,?,?,?,?,?,?)", (
+        con.execute("INSERT OR REPLACE INTO jogos VALUES (?,?,?,?,?,?,?,?,?,?)", (
             jogo["id"], jogo["temporada"], jogo["inicio"].isoformat(), jogo["data"].isoformat(),
-            jogo["casa"], jogo["fora"], jogo["pts_casa"], jogo["pts_fora"], jogo["periodos"]))
+            jogo["casa"], jogo["fora"], jogo["pts_casa"], jogo["pts_fora"], jogo["periodos"], jogo.get("copa", 0)))
         con.executemany(
             "INSERT INTO jogador_jogo VALUES (:jogo_id,:jogador_id,:nome,:posicao,:time_id,"
             f":titular,{valores})",
@@ -203,6 +207,10 @@ def coletar(con, agora=None):
                 eventos[j["id"]] = j
 
     coletar_fichas(con, sorted(ids_times), agora)
+
+    with con:  # bancos criados antes da coluna "copa" também recebem a marca
+        con.executemany("UPDATE jogos SET copa=1 WHERE id=?",
+                        [(j["id"],) for j in eventos.values() if j["copa"]])
 
     existentes = {r[0] for r in con.execute("SELECT id FROM jogos")}
     corte = data_rodada(agora) - timedelta(days=DIAS_REVISAO)

@@ -36,6 +36,7 @@ def main():
             "lesoes_ok": lesoes is not None, "rodada": rodada,
             "nomes_times": {i: {"sigla": s, "nome": n}
                             for i, s, n in con.execute("SELECT id, sigla, nome FROM times")},
+            "campos": {"jogadores": metricas.CAMPOS_JOGADOR, "times": metricas.CAMPOS_TIME},
             "jogadores": jogadores, "times": metricas.calcular_times(con, temporada)}
         con.close()
         # Dados embutidos: a página é um arquivo único e abre em qualquer lugar.

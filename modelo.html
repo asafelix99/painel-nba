@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>NBA: últimos 10 jogos</title>
+<title>Painel NBA</title>
 <style>
 :root{color-scheme:dark;--fundo:#1a1a1b;--sup:#262628;--sup2:#313134;--txt:#f5f5f5;--txt2:#a9a9ae;--borda:#434347;
   --azul:#5b86e5;--serie:#4f83e0;--over:#2f5fb8;--neutro:#6b6b72;--critico:#ff8a8a}
@@ -52,6 +52,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 28px;margin:0;font-size:1
 .faixa td{font-size:19px;font-weight:600} .faixa td:first-child{font-size:16px;font-weight:500}
 .faixa tbody tr+tr td{border-top:1px solid #6f8fd6} .faixa th{color:#d0d0d4;padding-bottom:0}
 .faixa th button{padding:2px 6px;border-bottom:2px solid transparent;border-radius:0} .faixa th [aria-pressed=true]{color:#fff;border-color:var(--azul);font-weight:800}
+/* Seletor de período */
+.periodo{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 28px;background:#333336;font-size:13px;color:#d0d0d4}
+.seg{display:inline-flex;border:1px solid #6a6a70;border-radius:20px;overflow:hidden;background:#1d1d1f}
+.seg button{border:0;border-radius:0;background:none;padding:6px 16px;font-size:13px;white-space:nowrap}
+.seg button+button{border-left:1px solid #55555a} .seg button:focus-visible{outline-offset:-2px}
+.seg [aria-pressed=true]{background:var(--over);color:#fff;font-weight:700}
+.tab-jogos{overflow:auto;max-height:520px} .tab-jogos tfoot{position:sticky;bottom:0;z-index:2} .tab-jogos tfoot td{background:var(--sup2)}
 /* Seções */
 section{margin-top:26px;background:var(--sup);padding:22px 28px}
 h2{margin:0;font-size:20px;font-weight:700} .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
@@ -85,7 +92,7 @@ svg{display:block;width:100%;min-width:620px;height:auto;margin:14px 0} svg text
 tfoot td{font-weight:650} tfoot tr:first-child td{border-top:2px solid var(--txt2)}
 #rodape{margin-top:18px;font-size:12px}
 @media (max-width:760px){main{padding:0 0 40px} nav{flex-wrap:wrap;padding:0 16px;gap:0 20px} nav button.ab,nav a{padding:12px 0 9px}
-  .procura{width:100%;margin:0 0 12px} .procura input,#sugestoes{width:100%} .ident{padding:24px 16px} section{padding:20px 16px} .faixa{padding:8px 16px}
+  .procura{width:100%;margin:0 0 12px} .procura input,#sugestoes{width:100%} .ident{padding:24px 16px} section{padding:20px 16px} .faixa,.periodo{padding:8px 16px} .seg button{padding:7px 11px}
   h1{font-size:36px} .palco{display:flex;flex-direction:column;min-height:0} .ident{order:1;padding-bottom:10px} .foto,.foto.time{order:2;position:static;width:80%;height:auto;max-width:380px;margin:0 auto} .foto.time{width:200px;margin-bottom:22px}
   .faixa td{font-size:16px} .faixa td:first-child{font-size:14px} .faixa th,.faixa td{padding:5px 3px} .fantasma{display:none}}
 </style>
@@ -102,7 +109,7 @@ tfoot td{font-weight:650} tfoot tr:first-child td{border-top:2px solid var(--txt
   </div>
   <section id="jogos" aria-live="off"></section>
   <section id="lista">
-    <div class="cab"><h2 id="t-lista"></h2><div class="filtros">
+    <div class="cab"><h2 id="t-lista"></h2><div class="filtros"><div id="per-lista"></div>
       <label>Métrica<select id="metrica"></select></label>
       <label>Time<select id="time"></select></label>
       <label class="so-jog">Minutos (mín.)<input id="minimo" class="curto" type="number" min="0" max="48" value="15"></label>
@@ -137,6 +144,28 @@ if (!D) { $("#aviso").textContent = "Sem dados: rode atualizar.py e abra painel/
 else iniciar();
 
 function iniciar() {
+  // Cada jogo chega como lista; aqui vira objeto, com as somas derivadas.
+  for (const a of ["jogadores","times"]) for (const r of D[a]) r.todos = r.jogos.map(l => {
+    const j = Object.fromEntries(D.campos[a].map((c, i) => [c, l[i]]));
+    if (a === "times") { j.total = j.pts + j.sofridos; j.saldo = j.pts - j.sofridos; }
+    else { j.pra = j.pts + j.reb + j.ast; j.pr = j.pts + j.reb; j.pa = j.pts + j.ast; j.ra = j.reb + j.ast; }
+    return j;
+  });
+  const PERIODOS = {0:"Temporada", 10:"Últimos 10", 5:"Últimos 5"};
+  const seletor = () => `<div class="seg" role="group" aria-label="Período">${[0, 10, 5].map(p => `<button data-per="${p}" aria-pressed="${p === e.per}">${PERIODOS[p]}</button>`).join("")}</div>`;
+  // Na temporada, a final da NBA Cup fica fora, como na estatística oficial.
+  function aplicarPeriodo(p) {
+    e.per = p;
+    for (const a in base) for (const r of base[a]) {
+      r.jogos = p ? r.todos.slice(0, p) : r.todos.filter(j => !j.copa);
+      if (!r.jogos.length) r.jogos = r.todos;
+      r.resumo = {};
+      for (const k of METRICAS[a]) {
+        const v = r.jogos.map(j => j[k]), t = v.reduce((x, y) => x + y, 0);
+        r.resumo[k] = {media:t / v.length, minimo:Math.min(...v), total:t};
+      }
+    }
+  }
   const T = D.nomes_times, sigla = id => T[id]?.sigla ?? "?";
   // Imagens vêm da ESPN; sem internet, somem e o texto continua.
   const espn = (c, w, h) => `https://a.espncdn.com/combiner/i?img=/i/${c}.png&w=${w}&h=${h}`;
@@ -155,14 +184,15 @@ function iniciar() {
   const salvar = () => { try { localStorage.setItem("nba-linhas", JSON.stringify({rodada:chaveRodada, linhas})); } catch {} };
 
   const base = {jogadores:D.jogadores, times:D.times.map(t => ({...t, nome:T[t.id].nome}))};
-  const e = {aba:"jogadores", met:"pts", ord:"media", desc:true, jogo:null, sel:{}};
+  const e = {aba:"jogadores", met:"pts", ord:"media", desc:true, jogo:null, sel:{}, per:10};
+  aplicarPeriodo(10);
   const chave = r => `${e.aba}:${r.id}:${e.met}`;
   const timeDe = r => e.aba === "times" ? r.id : r.time;
   const achar = id => base[e.aba].find(r => r.id === +id);
   // Abre no maior pontuador disponível da próxima rodada.
   for (const a in base) {
     const o = [...base[a]].sort((x, y) => y.resumo.pts.media - x.resumo.pts.media);
-    e.sel[a] = (o.find(r => prox[a === "times" ? r.id : r.time] && !r.lesao && !r.ausencias && r.jogos.length === 10) ?? o[0]).id;
+    e.sel[a] = (o.find(r => prox[a === "times" ? r.id : r.time] && !r.lesao && !r.ausencias && r.todos.length >= 10) ?? o[0]).id;
   }
 
   function linhaDe(r) {
@@ -187,7 +217,7 @@ function iniciar() {
     const al = [];
     if (r.lesao) al.push(LESAO[r.lesao.status] ?? r.lesao.status);
     if (r.ausencias) al.push(`não atuou ${r.ausencias === 1 ? "no último jogo" : `nos últimos ${r.ausencias} jogos`}`);
-    if (r.jogos.length < 10) al.push(`só ${r.jogos.length} jogo${r.jogos.length > 1 ? "s" : ""}`);
+    if (r.todos.length < (e.per || 10)) al.push(`só ${r.todos.length} jogo${r.todos.length > 1 ? "s" : ""}`);
     return al.join(" · ");
   }
   const quando = iso => new Date(iso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -197,7 +227,7 @@ function iniciar() {
     const partes = r.nome.split(" "), corte = !time ? 1 : r.nome.endsWith("Trail Blazers") ? partes.length - 2 : partes.length - 1;
     const nome = partes.slice(0, corte).join(" "), sobre = partes.slice(corte).join(" ") || nome;
     const v = r.jogos.filter(j => j.saldo > 0).length;
-    const medidas = time ? [["Últimos 10", `${v}<small>V</small> ${r.jogos.length - v}<small>D</small>`], ["Saldo médio", (r.resumo.saldo.media > 0 ? "+" : "") + n1(r.resumo.saldo.media)]]
+    const medidas = time ? [[PERIODOS[e.per], `${v}<small>V</small> ${r.jogos.length - v}<small>D</small>`], ["Saldo médio", (r.resumo.saldo.media > 0 ? "+" : "") + n1(r.resumo.saldo.media)]]
       : [f.cm && ["Altura", `${nl(f.cm / 100).length < 4 ? (f.cm / 100).toFixed(2).replace(".", ",") : (f.cm / 100).toLocaleString("pt-BR",{minimumFractionDigits:2})}<small>m</small>`], f.kg && ["Peso", `${f.kg}<small>kg</small>`]].filter(Boolean);
     const conf = p ? `${p.casa ? "vs" : "@"} ${sigla(p.adv)}, ${quando(p.g.inicio)}` : "sem jogo na próxima rodada";
     const spread = p?.spread != null ? `${sigla(id)} ${p.spread > 0 ? "+" : ""}${nl(p.spread)}` : "";
@@ -213,36 +243,37 @@ function iniciar() {
         <hr class="traco">${medidas.length ? `<div class="medidas">${medidas.map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join("")}</div><hr class="traco l">` : ""}
         <dl>${ficha.map(([a, b]) => `<dt>${a}:</dt><dd>${esc(b)}</dd>`).join("")}</dl>
         ${al ? `<div class="nota"><b>${esc(al)}</b>${r.lesao?.nota ? `<br><span lang="en">${esc(r.lesao.nota)}</span>` : ""}</div>` : ""}</div></div>
-      <div class="faixa"><table><thead><tr><th>Últimos ${r.jogos.length} jogos</th>${cols.map(k => `<th><button data-met="${k}" aria-pressed="${k === e.met}" title="${ROT[k]}">${SIG[k]}</button></th>`).join("")}</tr></thead>
+      <div class="periodo"><span>Período</span>${seletor()}<span>${e.per ? "" : "Temporada " + D.temporada + ": "}${r.jogos.length} jogo${r.jogos.length > 1 ? "s" : ""}</span></div>
+      <div class="faixa"><table><thead><tr><th>${PERIODOS[e.per]}${e.per ? " jogos" : ""}</th>${cols.map(k => `<th><button data-met="${k}" aria-pressed="${k === e.met}" title="${ROT[k]}">${SIG[k]}</button></th>`).join("")}</tr></thead>
         <tbody>${faixa("Média", k => n1(r.resumo[k].media))}${faixa("Mínimo", k => nl(r.resumo[k].minimo))}${faixa("Total", k => nl(r.resumo[k].total))}</tbody></table></div>`;
   }
 
   function jogoAJogo(r) {
     const a = acerto(r), cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), pc = x => `${x}/${a.n} <small class="sec">${Math.round(100 * x / a.n)}%</small>`;
     const linha = (t, f) => `<tr><td>${t}</td>${cols.map(k => `<td>${f(k)}</td>`).join("")}</tr>`;
-    $("#jogos").innerHTML = `<div class="cab"><div><h2>${esc(r.nome)}: ${ROT[e.met]}</h2><span class="sec">Média ${n1(r.resumo[e.met].media)}, mínimo ${nl(r.resumo[e.met].minimo)}, total ${nl(r.resumo[e.met].total)}</span></div>
-      <div class="filtros"><label>Métrica<select id="metrica2">${METRICAS[e.aba].map(k => `<option value="${k}" ${k === e.met ? "selected" : ""}>${ROT[k]}</option>`).join("")}</select></label>
+    $("#jogos").innerHTML = `<div class="cab"><div><h2>${esc(r.nome)}: ${ROT[e.met]}</h2><span class="sec">${PERIODOS[e.per]}${e.per ? " jogos" : ""}: média ${n1(r.resumo[e.met].media)}, mínimo ${nl(r.resumo[e.met].minimo)}, total ${nl(r.resumo[e.met].total)}</span></div>
+      <div class="filtros">${seletor()}<label>Métrica<select id="metrica2">${METRICAS[e.aba].map(k => `<option value="${k}" ${k === e.met ? "selected" : ""}>${ROT[k]}</option>`).join("")}</select></label>
         <label>Linha (${esc(a.origem)})<input class="curto" type="number" step="0.5" data-linha="${r.id}" value="${linhas[chave(r)] ?? ""}" placeholder="${a.v}"></label>
         <div class="placar"><span>Over<b>${pc(a.over)}</b></span><span>Under<b>${pc(a.under)}</b></span></div></div></div>
-      <div style="overflow-x:auto">${grafico(r, a)}<table><thead><tr><th>Jogo</th>${cols.map(k => `<th title="${ROT[k]}">${SIG[k]}</th>`).join("")}</tr></thead>
+      <div style="overflow-x:auto">${grafico(r, a)}</div><div class="tab-jogos"><table><thead><tr><th>Jogo</th>${cols.map(k => `<th title="${ROT[k]}">${SIG[k]}</th>`).join("")}</tr></thead>
       <tbody>${r.jogos.map(j => linha(`${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}${j.tit === 0 ? ' <span class="sec">(banco)</span>' : ""}`, k => j[k])).join("")}</tbody>
       <tfoot>${linha("Média", k => n1(r.resumo[k].media))}${linha("Mínimo", k => nl(r.resumo[k].minimo))}${linha("Total", k => nl(r.resumo[k].total))}</tfoot></table></div>`;
   }
 
   function grafico(r, a) {
-    const js = [...r.jogos].reverse(), W = 1100, H = 260, cima = 26, baixo = 40, dir = 76;
+    const js = [...r.jogos].reverse(), muitos = js.length > 14, W = 1100, H = muitos ? 310 : 260, cima = 26, baixo = muitos ? 90 : 40, dir = 76;
     const vs = js.map(j => j[e.met]), max = Math.max(...vs, a.v, 1), min = Math.min(0, ...vs, a.v);
-    const y = v => cima + (max - v) / (max - min) * (H - cima - baixo), passo = (W - dir) / js.length, larg = Math.min(46, passo - 10);
+    const y = v => cima + (max - v) / (max - min) * (H - cima - baixo), passo = (W - dir) / js.length, larg = Math.min(46, muitos ? passo * .72 : passo - 10);
     const barras = js.map((j, i) => {
       const v = vs[i], x = i * passo + (passo - larg) / 2, y0 = y(0), y1 = y(v), h = Math.abs(y1 - y0), q = Math.min(4, h), s = v >= 0 ? 1 : -1;
       return `<g><title>${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}: ${v} em ${j.min} min</title>
         <rect x="${i * passo}" y="0" width="${passo}" height="${H}" fill="transparent"/>
         <path fill="var(${v > a.v ? "--serie" : "--neutro"})" d="M${x},${y0}V${y1 + s * q}q0,${-s * q} ${q},${-s * q}H${x + larg - q}q${q},0 ${q},${s * q}V${y0}Z"/>
-        <text x="${x + larg / 2}" y="${H - 20}" text-anchor="middle">${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}</text>
-        <text x="${x + larg / 2}" y="${H - 5}" text-anchor="middle">${dia(j.data)}</text></g>`;
+        ${muitos ? `<text transform="translate(${x + larg / 2 + 4} ${H - baixo + 8}) rotate(-90)" text-anchor="end" style="font-size:${Math.min(12, passo - 1)}px">${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))} ${dia(j.data)}</text>`
+          : `<text x="${x + larg / 2}" y="${H - 20}" text-anchor="middle">${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}</text><text x="${x + larg / 2}" y="${H - 5}" text-anchor="middle">${dia(j.data)}</text>`}</g>`;
     }).join("");
     // Valores por cima da linha tracejada, com contorno do fundo, para continuarem legíveis.
-    const rotulos = js.map((j, i) => `<text class="v" x="${i * passo + passo / 2}" y="${vs[i] >= 0 ? y(vs[i]) - 6 : y(vs[i]) + 15}" text-anchor="middle" stroke="var(--sup)" stroke-width="5" paint-order="stroke">${vs[i]}</text>`).join("");
+    const rotulos = passo < 22 ? "" : js.map((j, i) => `<text class="v" x="${i * passo + passo / 2}" y="${vs[i] >= 0 ? y(vs[i]) - 6 : y(vs[i]) + 15}" text-anchor="middle" stroke="var(--sup)" stroke-width="5" paint-order="stroke">${vs[i]}</text>`).join("");
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ROT[e.met]} por jogo, do mais antigo ao mais recente">${barras}
       <line x1="0" x2="${W - dir}" y1="${y(0)}" y2="${y(0)}" stroke="var(--borda)"/>
       <line x1="0" x2="${W - dir}" y1="${y(a.v)}" y2="${y(a.v)}" stroke="var(--txt)" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -252,15 +283,15 @@ function iniciar() {
   function cabecalho() {
     const c = (id, t, dica="") => `<th ${e.ord === id ? `aria-sort="${e.desc ? "descending" : "ascending"}"` : ""} title="${dica}"><button data-ord="${id}">${t}${e.ord === id ? (e.desc ? " ↓" : " ↑") : ""}</button></th>`;
     $("#cab").innerHTML = "<tr>" + c("nome", e.aba === "times" ? "Time" : "Jogador") + (e.aba === "jogadores" ? c("min","MIN","Média de minutos") : "")
-      + c("media","Média") + c("minimo","Mín.","Menor valor nos últimos 10 jogos") + c("total","Total","Soma dos últimos 10 jogos") + "<th>Linha</th>" + c("pct","Over","Jogos acima da linha") + c("under","Under","Jogos abaixo da linha")
-      + Array.from({length:10}, (_, i) => `<th style="text-align:center" title="${i ? i + 1 + "º jogo mais recente" : "Jogo mais recente"}">${i ? i + 1 : "Últ."}</th>`).join("") + "</tr>";
+      + c("media","Média") + c("minimo","Mín.","Menor valor no período") + c("total","Total","Soma do período") + "<th>Linha</th>" + c("pct","Over","Jogos acima da linha") + c("under","Under","Jogos abaixo da linha")
+      + Array.from({length:e.per || 10}, (_, i) => `<th style="text-align:center" title="${i ? i + 1 + "º jogo mais recente" : "Jogo mais recente"}">${i ? i + 1 : "Últ."}</th>`).join("") + "</tr>";
   }
 
   function linhaHTML(r) {
     const a = acerto(r), s = r.resumo[e.met], id = timeDe(r), p = prox[id], al = alertas(r);
     const conf = p ? `próx.: ${p.casa ? "vs" : "@"} ${sigla(p.adv)}` : "";
     const sub = e.aba === "times" ? [sigla(r.id), conf] : [sigla(r.time), r.pos, conf];
-    const cel = Array.from({length:10}, (_, i) => {
+    const cel = Array.from({length:e.per || 10}, (_, i) => {
       const j = r.jogos[i]; if (!j) return `<td class="j">–</td>`;
       const v = j[e.met], k = v > a.v ? "over" : v === a.v ? "push" : "";
       return `<td class="j ${k}" title="${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}, ${j.min} min">${v}</td>`;
@@ -291,13 +322,15 @@ function iniciar() {
     $("#corpo").innerHTML = c.map(([, r]) => `<tr data-r="${r.id}" class="${r.id === e.sel[e.aba] ? "sel" : ""}">${linhaHTML(r)}</tr>`).join("")
       || `<tr><td colspan="18" class="vazio">Nada encontrado com esses filtros.</td></tr>`;
     $("#t-lista").textContent = `Comparar ${e.aba}: ${ROT[e.met]}`;
+    $("#per-lista").innerHTML = seletor();
     document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === e.aba));
     document.querySelectorAll("#rodada button").forEach((b, i) => b.setAttribute("aria-pressed", D.rodada[i] === e.jogo));
     document.querySelectorAll(".so-jog").forEach(x => x.hidden = e.aba !== "jogadores");
     $("#legenda").innerHTML = `<span><i class="am"></i>acima da linha</span><span>sem cor: abaixo</span><span>contorno: igual à linha</span>`
       + `<span>Linha em cinza: ${e.aba === "times" && ["total","saldo"].includes(e.met) ? "da casa de apostas quando houver, senão " : ""}referência pela média, não é linha de casa. Digite a sua.</span>`
       + (e.met === "saldo" ? "<span>Handicap -4,5 equivale à linha 4,5 de saldo.</span>" : "")
-      + `<span>10 jogos é amostra pequena: hit rate passado não é probabilidade.</span>`;
+      + (e.per ? `<span>${e.per} jogos é amostra pequena: hit rate passado não é probabilidade.</span>`
+        : `<span>Over, under, média, mínimo e total contam a temporada toda; as colunas numeradas mostram os 10 jogos mais recentes. A final da NBA Cup não conta na temporada, como na estatística oficial.</span>`);
   }
   const topo = () => { const r = achar(e.sel[e.aba]); perfil(r); jogoAJogo(r); };
   const tudo = () => { topo(); lista(); };
@@ -357,7 +390,8 @@ function iniciar() {
     if (a) { ev.preventDefault(); $(a.getAttribute("href")).scrollIntoView(); return; }
     const b = ev.target.closest("button"); if (!b) return;
     const d = b.dataset;
-    if (d.aba) trocarAba(d.aba);
+    if (d.per) { aplicarPeriodo(+d.per); tudo(); }
+    else if (d.aba) trocarAba(d.aba);
     else if (d.met) trocarMetrica(d.met);
     else if (d.ir) $("#" + d.ir).scrollIntoView();
     else if (d.sug) abrirSugestao(d.sug);

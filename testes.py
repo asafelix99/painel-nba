@@ -1,6 +1,8 @@
 """Testes sem rede.   Uso: python testes.py"""
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import coletor
 import metricas
@@ -23,16 +25,19 @@ def banco(pontos, time_do_jogador=lambda i: 1):
     return con
 
 
+def ler(jogos, campos, chave):
+    return [j[campos.index(chave)] for j in jogos]
+
+
 class Metricas(unittest.TestCase):
-    def test_janela_media_minimo_total(self):
-        j, = metricas.calcular_jogadores(banco([99, 99, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100]), 2027)
-        self.assertEqual([g["pts"] for g in j["jogos"]], [100, 9, 8, 7, 6, 5, 4, 3, 2, 1])
-        self.assertEqual(j["resumo"]["pts"], {"media": 14.5, "minimo": 1, "total": 145})
-        self.assertEqual(j["resumo"]["pra"]["media"], 16.5)
+    def test_temporada_inteira_do_mais_recente_ao_mais_antigo(self):
+        j, = metricas.calcular_jogadores(banco(list(range(12))), 2027)
+        self.assertEqual(ler(j["jogos"], metricas.CAMPOS_JOGADOR, "pts"), list(range(11, -1, -1)))
+        self.assertEqual(ler(j["jogos"], metricas.CAMPOS_JOGADOR, "adv")[0], 2)
 
     def test_ausencia_nao_conta_como_zero(self):
         j, = metricas.calcular_jogadores(banco([10, None, 20, None, None]), 2027)
-        self.assertEqual([g["pts"] for g in j["jogos"]], [20, 10])
+        self.assertEqual(ler(j["jogos"], metricas.CAMPOS_JOGADOR, "pts"), [20, 10])
         self.assertEqual(j["ausencias"], 2)
 
     def test_troca_de_time_mantem_historico(self):
@@ -40,10 +45,21 @@ class Metricas(unittest.TestCase):
         self.assertEqual((j["time"], len(j["jogos"])), (2, 2))
 
     def test_time(self):
-        t = {t["id"]: t for t in metricas.calcular_times(banco([1] * 12), 2027)}
-        self.assertEqual(len(t[1]["jogos"]), 10)
-        self.assertEqual((t[1]["jogos"][0]["total"], t[1]["jogos"][0]["saldo"]), (201, 21))
-        self.assertEqual(t[2]["jogos"][0]["saldo"], -21)
+        t = {t["id"]: t["jogos"] for t in metricas.calcular_times(banco([1] * 12), 2027)}
+        self.assertEqual(len(t[1]), 12)
+        self.assertEqual((ler(t[1], metricas.CAMPOS_TIME, "pts")[0],
+                          ler(t[1], metricas.CAMPOS_TIME, "sofridos")[0]), (111, 90))
+        self.assertEqual(ler(t[2], metricas.CAMPOS_TIME, "casa")[0], 0)
+
+    def test_banco_antigo_ganha_coluna_copa(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.db"
+            con = coletor.conectar(p)
+            con.execute("ALTER TABLE jogos DROP COLUMN copa")
+            con.close()
+            con = coletor.conectar(p)
+            self.assertEqual(con.execute("SELECT COUNT(copa) FROM jogos").fetchone()[0], 0)
+            con.close()
 
 
 class Coleta(unittest.TestCase):
