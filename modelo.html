@@ -31,8 +31,10 @@ nav button.ab[aria-pressed=true]{color:#fff;font-weight:700;border-color:#fff}
 #perfil{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:500px}
 .fantasma{position:absolute;left:47%;top:24px;transform:translateX(-50%);text-align:center;font-weight:800;line-height:.86;color:#fff;opacity:.045;pointer-events:none;text-transform:uppercase;white-space:nowrap}
 .fantasma b{display:block;font-size:104px;letter-spacing:.03em} .fantasma i{font-style:normal;font-size:300px}
-.foto{position:absolute;right:0;bottom:0;height:94%;max-width:62%;object-fit:contain;object-position:right bottom;filter:drop-shadow(-18px 10px 30px #000a)}
-.foto.time{height:64%;bottom:24%;right:5%;filter:drop-shadow(0 12px 30px #000a)}
+/* A foto fica inteira acima da faixa, nunca atrás dela. */
+.palco{position:relative;flex:1;min-height:500px}
+.foto{position:absolute;right:0;bottom:0;height:100%;max-width:66%;object-fit:contain;object-position:right bottom;filter:drop-shadow(-18px 10px 30px #000a)}
+.foto.time{height:72%;bottom:14%;right:6%;filter:drop-shadow(0 12px 30px #000a)}
 .ident{position:relative;z-index:1;padding:34px 28px 26px;max-width:640px}
 .linha1{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 34px}
 h1{margin:0;font-weight:800;font-size:46px;line-height:1.02;text-transform:uppercase}
@@ -45,7 +47,7 @@ h1 small{display:block;font-weight:300;font-size:22px;color:#c4c4c8;text-transfo
 dl{display:grid;grid-template-columns:auto 1fr;gap:7px 28px;margin:0;font-size:13px} dt{color:var(--txt2)} dd{margin:0;font-weight:700}
 .nota{margin-top:14px;max-width:430px;color:var(--critico);font-size:13px;text-shadow:0 1px 4px #000}
 .faixa{position:relative;z-index:1;overflow-x:auto;background:#47474bb0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 28px}
-.faixa table{min-width:760px} .faixa th,.faixa td{border:0;background:none;position:static;text-align:center;padding:5px 6px}
+.faixa table{min-width:640px} .faixa th,.faixa td{border:0;background:none;position:static;text-align:center;padding:5px 6px}
 .faixa th:first-child,.faixa td:first-child{text-align:left;background:none;position:static}
 .faixa td{font-size:19px;font-weight:600} .faixa td:first-child{font-size:16px;font-weight:500}
 .faixa tbody tr+tr td{border-top:1px solid #6f8fd6} .faixa th{color:#d0d0d4;padding-bottom:0}
@@ -84,7 +86,8 @@ tfoot td{font-weight:650} tfoot tr:first-child td{border-top:2px solid var(--txt
 #rodape{margin-top:18px;font-size:12px}
 @media (max-width:760px){main{padding:0 0 40px} nav{flex-wrap:wrap;padding:0 16px;gap:0 20px} nav button.ab,nav a{padding:12px 0 9px}
   .procura{width:100%;margin:0 0 12px} .procura input,#sugestoes{width:100%} .ident{padding:24px 16px} section{padding:20px 16px} .faixa{padding:8px 16px}
-  h1{font-size:36px} .ident{order:1} .faixa{order:3} .foto,.foto.time{order:2;position:static;height:210px;max-width:100%;margin:0 auto} .foto.time{height:150px;margin-bottom:18px} .fantasma{display:none}}
+  h1{font-size:36px} .palco{display:flex;flex-direction:column;min-height:0} .ident{order:1;padding-bottom:10px} .foto,.foto.time{order:2;position:static;width:100%;height:auto;max-width:480px;margin:0 auto} .foto.time{width:200px;margin-bottom:22px}
+  .faixa td{font-size:16px} .faixa td:first-child{font-size:14px} .faixa th,.faixa td{padding:5px 3px} .fantasma{display:none}}
 </style>
 </head>
 <body>
@@ -203,13 +206,13 @@ function iniciar() {
     const cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), al = time ? "" : alertas(r);
     const faixa = (t, fn) => `<tr><td>${t}</td>${cols.map(k => `<td>${fn(k)}</td>`).join("")}</tr>`;
     $("#perfil").innerHTML = `<div class="fantasma" aria-hidden="true"><b>${esc(sobre)}</b><i>${esc(time ? sigla(id) : f.num ?? "")}</i></div>
-      <img class="foto ${time ? "time" : ""}" alt="${time ? "" : "Foto de " + esc(r.nome)}" onerror="this.remove()" src="${time ? urlLogo(id, 500) : espn("headshots/nba/players/full/" + r.id, 1040, 760)}">
+      <div class="palco"><img class="foto ${time ? "time" : ""}" alt="${time ? "" : "Foto de " + esc(r.nome)}" onerror="this.remove()" src="${time ? urlLogo(id, 500) : espn("headshots/nba/players/full/" + r.id, 1040, 760)}">
       <div class="ident"><div class="linha1"><h1><small>${esc(nome)}</small>${esc(sobre)}</h1>
         <div class="num">${logo(id)}${time ? `<span>${esc(sigla(id))}</span>` : `${f.num ? `<span>#${esc(f.num)}</span>` : ""}<span title="${POS[r.pos] ?? ""}">${esc(r.pos)}</span>`}</div>
         <button class="pilula" data-ir="jogos">Ver jogos</button></div>
         <hr class="traco">${medidas.length ? `<div class="medidas">${medidas.map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join("")}</div><hr class="traco l">` : ""}
         <dl>${ficha.map(([a, b]) => `<dt>${a}:</dt><dd>${esc(b)}</dd>`).join("")}</dl>
-        ${al ? `<div class="nota"><b>${esc(al)}</b>${r.lesao?.nota ? `<br><span lang="en">${esc(r.lesao.nota)}</span>` : ""}</div>` : ""}</div>
+        ${al ? `<div class="nota"><b>${esc(al)}</b>${r.lesao?.nota ? `<br><span lang="en">${esc(r.lesao.nota)}</span>` : ""}</div>` : ""}</div></div>
       <div class="faixa"><table><thead><tr><th>Últimos ${r.jogos.length} jogos</th>${cols.map(k => `<th><button data-met="${k}" aria-pressed="${k === e.met}" title="${ROT[k]}">${SIG[k]}</button></th>`).join("")}</tr></thead>
         <tbody>${faixa("Média", k => n1(r.resumo[k].media))}${faixa("Mínimo", k => nl(r.resumo[k].minimo))}${faixa("Total", k => nl(r.resumo[k].total))}</tbody></table></div>`;
   }
