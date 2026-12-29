@@ -10,7 +10,7 @@ Requer só Python 3.11+ (sem pacotes extras).
 | Arquivo | Papel |
 |---|---|
 | `coletor.py` | API pública da ESPN → `nba.db` (SQLite) |
-| `metricas.py` | Janela de 10 jogos, média e mediana |
+| `metricas.py` | Janela de 10 jogos, média, mínimo e total |
 | `atualizar.py` | Executa tudo e gera `painel/index.html` |
 | `modelo.html` | Visual do painel (edite aqui, não em `painel/index.html`) |
 | `atualizacao.log` | Resultado de cada execução |

@@ -24,10 +24,10 @@ def banco(pontos, time_do_jogador=lambda i: 1):
 
 
 class Metricas(unittest.TestCase):
-    def test_janela_media_mediana(self):
+    def test_janela_media_minimo_total(self):
         j, = metricas.calcular_jogadores(banco([99, 99, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100]), 2027)
         self.assertEqual([g["pts"] for g in j["jogos"]], [100, 9, 8, 7, 6, 5, 4, 3, 2, 1])
-        self.assertEqual(j["resumo"]["pts"], {"media": 14.5, "mediana": 5.5})
+        self.assertEqual(j["resumo"]["pts"], {"media": 14.5, "minimo": 1, "total": 145})
         self.assertEqual(j["resumo"]["pra"]["media"], 16.5)
 
     def test_ausencia_nao_conta_como_zero(self):

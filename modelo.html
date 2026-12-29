@@ -172,8 +172,8 @@ function iniciar() {
       if (e.met === "total" && p.g.total != null) return {v:p.g.total, origem:p.g.fonte};
       if (e.met === "saldo" && p.spread != null) return {v:-p.spread, origem:p.g.fonte};
     }
-    const m = r.resumo[e.met].mediana;
-    return {v:Number.isInteger(m) ? (e.met === "saldo" ? m - .5 : Math.max(.5, m - .5)) : m, origem:"referência pela mediana"};
+    // Linha terminada em ,5 mais próxima da média, para não haver empate.
+    return {v:Math.floor(r.resumo[e.met].media) + .5, origem:"referência pela média"};
   }
   function acerto(r) {
     const L = linhaDe(r), v = r.jogos.map(j => j[e.met]);
@@ -211,19 +211,19 @@ function iniciar() {
         <dl>${ficha.map(([a, b]) => `<dt>${a}:</dt><dd>${esc(b)}</dd>`).join("")}</dl>
         ${al ? `<div class="nota"><b>${esc(al)}</b>${r.lesao?.nota ? `<br><span lang="en">${esc(r.lesao.nota)}</span>` : ""}</div>` : ""}</div>
       <div class="faixa"><table><thead><tr><th>Últimos ${r.jogos.length} jogos</th>${cols.map(k => `<th><button data-met="${k}" aria-pressed="${k === e.met}" title="${ROT[k]}">${SIG[k]}</button></th>`).join("")}</tr></thead>
-        <tbody>${faixa("Média", k => n1(r.resumo[k].media))}${faixa("Total", k => nl(r.jogos.reduce((s, j) => s + j[k], 0)))}</tbody></table></div>`;
+        <tbody>${faixa("Média", k => n1(r.resumo[k].media))}${faixa("Mínimo", k => nl(r.resumo[k].minimo))}${faixa("Total", k => nl(r.resumo[k].total))}</tbody></table></div>`;
   }
 
   function jogoAJogo(r) {
     const a = acerto(r), cols = Object.keys(SIG).filter(k => METRICAS[e.aba].includes(k)), pc = x => `${x}/${a.n} <small class="sec">${Math.round(100 * x / a.n)}%</small>`;
     const linha = (t, f) => `<tr><td>${t}</td>${cols.map(k => `<td>${f(k)}</td>`).join("")}</tr>`;
-    $("#jogos").innerHTML = `<div class="cab"><div><h2>${esc(r.nome)}: ${ROT[e.met]}</h2><span class="sec">Média ${n1(r.resumo[e.met].media)}, mediana ${nl(r.resumo[e.met].mediana)}</span></div>
+    $("#jogos").innerHTML = `<div class="cab"><div><h2>${esc(r.nome)}: ${ROT[e.met]}</h2><span class="sec">Média ${n1(r.resumo[e.met].media)}, mínimo ${nl(r.resumo[e.met].minimo)}, total ${nl(r.resumo[e.met].total)}</span></div>
       <div class="filtros"><label>Métrica<select id="metrica2">${METRICAS[e.aba].map(k => `<option value="${k}" ${k === e.met ? "selected" : ""}>${ROT[k]}</option>`).join("")}</select></label>
         <label>Linha (${esc(a.origem)})<input class="curto" type="number" step="0.5" data-linha="${r.id}" value="${linhas[chave(r)] ?? ""}" placeholder="${a.v}"></label>
         <div class="placar"><span>Over<b>${pc(a.over)}</b></span><span>Under<b>${pc(a.under)}</b></span></div></div></div>
       <div style="overflow-x:auto">${grafico(r, a)}<table><thead><tr><th>Jogo</th>${cols.map(k => `<th title="${ROT[k]}">${SIG[k]}</th>`).join("")}</tr></thead>
       <tbody>${r.jogos.map(j => linha(`${dia(j.data)} ${j.casa ? "vs" : "@"} ${esc(sigla(j.adv))}${j.tit === 0 ? ' <span class="sec">(banco)</span>' : ""}`, k => j[k])).join("")}</tbody>
-      <tfoot>${linha("Média", k => n1(r.resumo[k].media))}${linha("Mediana", k => nl(r.resumo[k].mediana))}</tfoot></table></div>`;
+      <tfoot>${linha("Média", k => n1(r.resumo[k].media))}${linha("Mínimo", k => nl(r.resumo[k].minimo))}${linha("Total", k => nl(r.resumo[k].total))}</tfoot></table></div>`;
   }
 
   function grafico(r, a) {
@@ -249,7 +249,7 @@ function iniciar() {
   function cabecalho() {
     const c = (id, t, dica="") => `<th ${e.ord === id ? `aria-sort="${e.desc ? "descending" : "ascending"}"` : ""} title="${dica}"><button data-ord="${id}">${t}${e.ord === id ? (e.desc ? " ↓" : " ↑") : ""}</button></th>`;
     $("#cab").innerHTML = "<tr>" + c("nome", e.aba === "times" ? "Time" : "Jogador") + (e.aba === "jogadores" ? c("min","MIN","Média de minutos") : "")
-      + c("media","Média") + c("mediana","Mediana") + "<th>Linha</th>" + c("pct","Over","Jogos acima da linha") + c("under","Under","Jogos abaixo da linha")
+      + c("media","Média") + c("minimo","Mín.","Menor valor nos últimos 10 jogos") + c("total","Total","Soma dos últimos 10 jogos") + "<th>Linha</th>" + c("pct","Over","Jogos acima da linha") + c("under","Under","Jogos abaixo da linha")
       + Array.from({length:10}, (_, i) => `<th style="text-align:center" title="${i ? i + 1 + "º jogo mais recente" : "Jogo mais recente"}">${i ? i + 1 : "Últ."}</th>`).join("") + "</tr>";
   }
 
@@ -266,7 +266,7 @@ function iniciar() {
     return `<td><div class="quem">${logo(id)}<div><button class="nome" data-id="${r.id}">${esc(r.nome)}</button><span class="sub">${esc(sub.filter(Boolean).join(" · "))}</span>`
       + (al ? `<span class="sub lesao" title="${esc(r.lesao?.nota)}">${esc(al)}</span>` : "") + "</div></div></td>"
       + (e.aba === "jogadores" ? `<td>${n1(r.resumo.min.media)}</td>` : "")
-      + `<td class="forte">${n1(s.media)}</td><td class="forte">${nl(s.mediana)}</td>`
+      + `<td class="forte">${n1(s.media)}</td><td>${nl(s.minimo)}</td><td>${nl(s.total)}</td>`
       + `<td><input type="number" step="0.5" data-linha="${r.id}" value="${linhas[chave(r)] ?? ""}" placeholder="${a.v}" title="${esc(a.origem)}" aria-label="Linha de ${esc(r.nome)}"></td>`
       + `<td>${pc(a.over)}</td><td>${pc(a.under)}</td>` + cel;
   }
@@ -281,18 +281,18 @@ function iniciar() {
         && (!e.jogo || id === e.jogo.casa || id === e.jogo.fora) && (e.aba === "times" || r.resumo.min.media >= m);
     });
     const val = {nome:r => r.nome, min:r => r.resumo.min.media, media:r => r.resumo[e.met].media,
-      mediana:r => r.resumo[e.met].mediana, pct:r => acerto(r).pct, under:r => { const a = acerto(r); return a.under / a.n; }}[e.ord];
+      minimo:r => r.resumo[e.met].minimo, total:r => r.resumo[e.met].total, pct:r => acerto(r).pct, under:r => { const a = acerto(r); return a.under / a.n; }}[e.ord];
     const c = rs.map(r => [val(r), r]).sort(([a, x], [b, y]) =>
       (typeof a === "string" ? a.localeCompare(b) : a - b) * (e.desc ? -1 : 1) || y.resumo[e.met].media - x.resumo[e.met].media);
     cabecalho();
     $("#corpo").innerHTML = c.map(([, r]) => `<tr data-r="${r.id}" class="${r.id === e.sel[e.aba] ? "sel" : ""}">${linhaHTML(r)}</tr>`).join("")
-      || `<tr><td colspan="17" class="vazio">Nada encontrado com esses filtros.</td></tr>`;
+      || `<tr><td colspan="18" class="vazio">Nada encontrado com esses filtros.</td></tr>`;
     $("#t-lista").textContent = `Comparar ${e.aba}: ${ROT[e.met]}`;
     document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === e.aba));
     document.querySelectorAll("#rodada button").forEach((b, i) => b.setAttribute("aria-pressed", D.rodada[i] === e.jogo));
     document.querySelectorAll(".so-jog").forEach(x => x.hidden = e.aba !== "jogadores");
     $("#legenda").innerHTML = `<span><i class="am"></i>acima da linha</span><span>sem cor: abaixo</span><span>contorno: igual à linha</span>`
-      + `<span>Linha em cinza: ${e.aba === "times" && ["total","saldo"].includes(e.met) ? "da casa de apostas quando houver, senão " : ""}referência pela mediana, não é linha de casa. Digite a sua.</span>`
+      + `<span>Linha em cinza: ${e.aba === "times" && ["total","saldo"].includes(e.met) ? "da casa de apostas quando houver, senão " : ""}referência pela média, não é linha de casa. Digite a sua.</span>`
       + (e.met === "saldo" ? "<span>Handicap -4,5 equivale à linha 4,5 de saldo.</span>" : "")
       + `<span>10 jogos é amostra pequena: hit rate passado não é probabilidade.</span>`;
   }

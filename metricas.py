@@ -1,6 +1,6 @@
-"""Janela móvel dos últimos N jogos: média, mediana e valores individuais."""
+"""Janela móvel dos últimos N jogos: média, mínimo, total e valores individuais."""
 from collections import defaultdict
-from statistics import fmean, median
+from statistics import fmean
 
 JANELA = 10
 BASICAS = ("pts", "ast", "reb", "stl", "blk", "tpm", "tpa", "tov", "pf", "min")
@@ -12,7 +12,7 @@ def resumir(jogos):
     """jogos: do mais recente para o mais antigo, já cortados na janela."""
     chaves = [k for k, v in jogos[0].items() if k not in ("data", "adv", "casa", "tit")]
     return {k: {"media": round(fmean(j[k] for j in jogos), 2),
-                "mediana": median(j[k] for j in jogos)} for k in chaves}
+                "minimo": min(j[k] for j in jogos), "total": sum(j[k] for j in jogos)} for k in chaves}
 
 
 def _consultar(con, sql, args):
